@@ -15,6 +15,42 @@ Ordem: mais recente primeiro. Semana sem mudança não gera entrada.
 
 Registro, em ordem cronológica inversa, das mudanças oficiais que afetam o Split Payment e a Reforma Tributária do Consumo: notas técnicas e informes do Portal NF-e, manuais e resoluções do Comitê Gestor do IBS (CGIBS), publicações da Receita Federal e versões da Calculadora de Tributos. Fontes oficiais verificadas toda segunda-feira às 9h (horário de Brasília); semanas sem mudança não geram entrada.
 
+## 2026-12-09: splitbr 0.3.1, dependências com correções de segurança
+
+- O que mudou: o `@splitbr/mock` passa a exigir o `fastify` 5.12.8 ou mais novo, que corrige falhas de validação de requisição e de cabeçalho, e as bibliotecas `fast-uri` e `find-my-way` sobem junto. O `@splitbr/client` sai na mesma versão, com o código publicado idêntico ao da 0.3.0.
+- Impacto: nenhuma mudança de API. Quem usa o mock em rede compartilhada deve atualizar.
+- Fonte: [@splitbr/mock no npm](https://www.npmjs.com/package/@splitbr/mock)
+
+## 2026-12-09: NT 2025.002 v1.61, e os eventos da RTC ganham NT própria
+
+- O que mudou: a NT 2025.002 chegou à v1.61 depois da v1.60 (04/12), que criou campos e grupos e tirou os eventos dela. Os eventos da Reforma, incluindo o 110300 de vinculação do pagamento ao split, passaram para a NT 2026.011 v1.00 (07/12), com esquemas no PL 010i v1.02.
+- Impacto: quem emite NF-e com os grupos de IBS e CBS passa a ler duas NTs em vez de uma.
+- Fonte: [Notas Técnicas](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=04BIflQt1aY=) no Portal NF-e e [Ato Técnico Conjunto nº 14](https://www.cgibs.gov.br/atos-tecnicos-conjuntos)
+
+## 2026-12-02: vínculo da NF-e com o split payment adiado para 14/12
+
+- O que mudou: a NT 2026.006 v1.02 só muda datas. O grupo YC e o evento 110300, que amarram a nota à transação sujeita ao split, entram em produção em 14/12/2026, e não mais em 03/11/2026 como dizia a v1.00. O adiamento veio do Ato Técnico Conjunto nº 13 (30/11).
+- Impacto: emissores ganharam seis semanas. O contrato da Plataforma de Split Payment não mudou.
+- Fonte: [Notas Técnicas](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=04BIflQt1aY=) no Portal NF-e
+
+## 2026-11-26: Calculadora vai para o banco V0074, e o contrato dela para 50 rotas
+
+- O que mudou: a Calculadora de produção foi para o app 1.7.3 e o banco V0074, e o piloto convergiu para a mesma versão. O contrato ganhou a rota de NCMs vigentes, a memória de cálculo virou um objeto único com CBS, IBS estadual e IBS municipal, e os códigos de local de NFS-e passaram de texto para número.
+- Impacto: quem consome a API da Calculadora precisa ajustar a leitura da memória de cálculo e dos códigos de local. Os pacotes do splitbr não usam a Calculadora.
+- Fonte: [endpoint de versão](https://consumo.tributos.gov.br/servico/calcular-tributos-consumo/api/calculadora/dados-abertos/versao)
+
+## 2026-11-16: código da Calculadora publicado no GitHub, sob licença MIT
+
+- O que mudou: a Receita Federal publicou o código-fonte da Calculadora em três repositórios (regime regular, Simples Nacional e gerador de DANFSe), pela Portaria Cotec nº 342 de 12/11/2026, que registra os hashes das versões iniciais.
+- Impacto: a Calculadora passa a ter licença declarada.
+- Fonte: [notícia da Receita Federal](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/novembro/receita-federal-publica-primeiro-codigo-fonte-aberto-no-github-e-amplia-transparencia-da-reforma-tributaria)
+
+## 2026-10-30: NT 2025.002 v1.53 e IT 2025.002 v1.71
+
+- O que mudou: o Portal NF-e publicou a NT 2025.002 v1.53, com alteração de regras de validação, e o IT 2025.002 v1.71, que atualiza de novo as tabelas de cClassTrib e cCredPres. Os dois foram aprovados pelo Ato Técnico Conjunto nº 10 (29/10).
+- Impacto: as tabelas novas entraram em homologação e produção até 30/10/2026.
+- Fonte: [Informes Técnicos](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=hXzemuyNHW4=) no Portal NF-e
+
 ## 2026-10-22: splitbr 0.3.0 acompanha o contrato v1.1.1
 
 - O que mudou: o `@splitbr/client` e o `@splitbr/mock` passaram a ser gerados do OpenAPI **v1.1.1**. Três remoções quebram quem usa os tipos: `indPgtoIntegral` saiu dos arranjos Pix, `cnpjRaizPspRecInd` saiu do Boleto, e as respostas de erro trocaram `errors` por `resourceId`. O mock também corrige os códigos RSUP x02 e x03, que estavam trocados desde a primeira versão, e deixa de exigir `numPgto` na Baixa de Boleto.

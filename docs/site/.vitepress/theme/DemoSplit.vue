@@ -115,7 +115,7 @@ function pct(n: number) { return n.toLocaleString("pt-BR", { maximumFractionDigi
           </div>
           <div class="progresso">
             <span class="passo-num">Passo {{ passoIdx + 1 }} de {{ casoAtivo.passos.length }}</span>
-            <div class="trilha"><div class="preenchido" :style="{ width: progresso * 100 + '%' }" /></div>
+            <div class="trilha"><div class="preenchido" :style="{ transform: `scaleX(${progresso})` }" /></div>
           </div>
           <h3 class="passo-titulo">{{ passo.titulo }}</h3>
           <p class="passo-texto">{{ passo.narrativa }}</p>
@@ -186,7 +186,7 @@ function pct(n: number) { return n.toLocaleString("pt-BR", { maximumFractionDigi
 </template>
 
 <style scoped>
-.demo { color: var(--demo-text-1); background: var(--demo-bg); border: 3px solid var(--demo-border); border-radius: var(--demo-radius); padding: clamp(20px, 4vw, 40px); box-shadow: var(--demo-shadow); margin: 28px 0; }
+.demo { color: var(--demo-text-1); background: var(--demo-bg); border: 1px solid var(--demo-border); border-radius: var(--demo-radius); padding: clamp(20px, 4vw, 40px); box-shadow: var(--demo-shadow); margin: 28px 0; }
 .cabeca { margin-bottom: 22px; }
 .cod-nota code { color: var(--demo-text-1); }
 
@@ -202,14 +202,14 @@ function pct(n: number) { return n.toLocaleString("pt-BR", { maximumFractionDigi
 
 .palco { display: flex; flex-direction: column; gap: 14px; background: var(--demo-surface); border-radius: var(--demo-radius-sm); padding: 22px; }
 .casos-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-.casos-tabs button { border: 1px solid var(--demo-border); background: var(--demo-card); color: var(--demo-text-2); border-radius: 999px; padding: 6px 13px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all var(--demo-dur) var(--demo-ease); }
+.casos-tabs button { border: 1px solid var(--demo-border); background: var(--demo-card); color: var(--demo-text-2); border-radius: 999px; padding: 6px 13px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: background-color var(--demo-dur) var(--demo-ease), color var(--demo-dur) var(--demo-ease), border-color var(--demo-dur) var(--demo-ease); }
 .casos-tabs button.ativo { border-color: var(--demo-cta-bg); color: var(--demo-cta-fg); background: var(--demo-cta-bg); }
 .passo-num { font-size: 0.85rem; color: var(--demo-text-2); font-weight: 600; }
 .trilha { height: 6px; background: var(--demo-border); border-radius: 3px; margin-top: 6px; overflow: hidden; }
-.preenchido { height: 100%; background: var(--demo-gradient); transition: width var(--demo-dur) var(--demo-ease); }
-.passo-titulo { margin: 4px 0 0; font: var(--demo-font-title); text-transform: uppercase; border: 0; padding: 0; }
+.preenchido { height: 100%; width: 100%; transform-origin: left center; background: var(--demo-gradient); transition: transform var(--demo-dur) var(--demo-ease); }
+.passo-titulo { margin: 4px 0 0; font: var(--demo-font-title); border: 0; padding: 0; }
 .passo-texto { margin: 0; color: var(--demo-text-1); font-size: 1.02rem; }
-.coach { margin: 0; padding: 12px 14px; background: color-mix(in srgb, var(--demo-accent) 12%, var(--demo-card)); border-left: 3px solid var(--demo-accent); border-radius: 8px; font-size: 0.9rem; }
+.coach { margin: 0; padding: 12px 14px; background: color-mix(in srgb, var(--demo-accent) 12%, var(--demo-card)); border: 1px solid color-mix(in srgb, var(--demo-accent) 35%, var(--demo-card)); border-radius: 4px; font-size: 0.9rem; }
 .nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; }
 
 .campo { display: flex; flex-direction: column; gap: 8px; }
@@ -240,8 +240,8 @@ input[type="range"] { width: 100%; accent-color: var(--demo-cta-bg); }
 .manchete.empresa.vivo { border-color: var(--demo-empresa); background: color-mix(in srgb, var(--demo-empresa) 7%, var(--demo-card)); }
 .manchete.empresa.vivo .m-num { color: var(--demo-empresa); }
 .fluxo { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--demo-border); }
-.fluxo-empresa { background: var(--demo-empresa); transition: width var(--demo-dur) var(--demo-ease); }
-.fluxo-fisco { background: var(--demo-fisco); transition: width var(--demo-dur) var(--demo-ease); }
+.fluxo-empresa { background: var(--demo-empresa); }
+.fluxo-fisco { background: var(--demo-fisco); }
 .placeholder { margin: 0; padding: 16px 18px; color: var(--demo-text-2); background: var(--demo-surface); border-radius: var(--demo-radius-sm); font-size: 0.9rem; }
 .breakdown { background: var(--demo-surface); border-radius: var(--demo-radius-sm); padding: 4px 18px 14px; }
 .breakdown summary { cursor: pointer; font-size: 0.85rem; color: var(--demo-text-2); padding: 10px 0; font-weight: 600; }

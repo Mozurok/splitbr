@@ -87,20 +87,19 @@ const brl = (centavos: number) => "R$ " + (centavos / 100).toLocaleString("pt-BR
   background: var(--vp-c-bg-soft);
 }
 .painel.comsplit {
-  border-color: var(--lb-tinta);
+  border-color: var(--color-ink);
   background: var(--vp-c-bg-elv);
 }
 .titulo {
-  font-stretch: 62%;
-  font-weight: 900;
-  text-transform: uppercase;
-  font-size: 1.6rem;
-  line-height: 0.9;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.35rem;
+  line-height: 1.1;
   color: var(--vp-c-text-2);
   margin: 0 0 14px;
 }
 .comsplit .titulo {
-  color: var(--lb-tinta);
+  color: var(--color-ink);
 }
 .cadeia {
   display: flex;
@@ -126,22 +125,18 @@ const brl = (centavos: number) => "R$ " + (centavos / 100).toLocaleString("pt-BR
   font-variant-numeric: tabular-nums;
 }
 .no.destaque {
-  border-color: var(--lb-tinta);
+  border-color: var(--color-ink);
 }
 .no.fisco {
   border-style: dashed;
 }
 .no.cbs {
-  box-shadow: inset 3px 0 0 var(--lb-azul);
-}
-.no.cbs .valor {
-  color: var(--lb-azul);
+  border-color: var(--color-anil);
+  background: color-mix(in oklab, var(--color-anil) 8%, var(--vp-c-bg));
 }
 .no.ibs {
-  box-shadow: inset 3px 0 0 var(--lb-rosa);
-}
-.no.ibs .valor {
-  color: var(--lb-rosa);
+  border-color: color-mix(in oklab, var(--color-gold) 70%, var(--color-ink));
+  background: color-mix(in oklab, var(--color-gold) 16%, var(--vp-c-bg));
 }
 .no.fraco {
   opacity: 0.75;
@@ -161,6 +156,6 @@ const brl = (centavos: number) => "R$ " + (centavos / 100).toLocaleString("pt-BR
   color: var(--vp-c-text-2);
 }
 .nota code {
-  color: var(--lb-tinta);
+  color: var(--color-ink);
 }
 </style>

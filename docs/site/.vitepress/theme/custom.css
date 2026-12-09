@@ -1,104 +1,187 @@
-/**
- * Tema "lambe-lambe" (redesign de 2026-10-22).
+/* Hallmark · tokens do tema "pregao" (2026-12-09). O carimbo da pagina inicial fica em inicio.css.
  *
- * O material vem do cartaz de rua brasileiro, o lambe-lambe das graficas
- * populares: gradiente fluorescente, letra ultracondensada em caixa alta,
- * papel colado e rasgado num muro. Cada destino do dinheiro tem uma cor fixa
- * no site inteiro: voce em amarelo, a CBS (Uniao) em azul, o IBS (estados e
- * municipios) em rosa.
+ * O Brasil entra pela cor e pela letra, sem bandeira desenhada: verde-mata
+ * dessaturado como campo, ouro apagado nos numeros do painel, anil nos links.
+ * Clima de bolsa: o painel de cotacoes e escuro nos dois modos, como um
+ * letreiro de pregao; o resto do site le em papel verde-acinzentado claro e,
+ * no modo escuro, em verde quase preto.
  *
- * Tipografia: Archivo variavel (Omnibus-Type), uma familia so. Titulos a 62%
- * de largura e peso 900; texto corrido em largura normal. Fonte hospedada no
- * proprio site via @fontsource, sem chamada ao Google.
+ * Tipografia brasileira e auto-hospedada (@fontsource, sem chamada ao Google):
+ * Tomorrow (Tony de Marco e Monica Rizzolli) nos titulos e numeros do painel;
+ * Gabarito (Naipe Foundry) no texto corrido.
  */
-@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/tomorrow/500.css";
+@import "@fontsource/tomorrow/600.css";
+@import "@fontsource-variable/gabarito/wght.css";
 
 :root {
-  --lb-muro: #ece9e0;
-  --lb-muro-2: #e2ded2;
-  --lb-papel: #fbfaf6;
-  --lb-tinta: #000000;
-  --lb-tinta-2: #3c3a35;
-  --lb-amarelo: #ffe600;
-  --lb-laranja: #ff6a13;
-  --lb-rosa: #ff2d87;
-  --lb-azul: #2433ff;
-  --lb-lambe: linear-gradient(180deg, #ffe600 0%, #ffb000 30%, #ff6a13 62%, #ff2d87 100%);
+  --color-paper: oklch(97.2% 0.007 150);
+  --color-paper-2: oklch(94.2% 0.011 152);
+  --color-paper-3: oklch(90.5% 0.015 155);
+  --color-ink: oklch(23% 0.035 162);
+  --color-ink-2: oklch(37% 0.03 162);
+  --color-muted: oklch(48% 0.026 162);
+  --color-rule: oklch(85% 0.016 155);
 
-  /* Textura de papel: ruido fractal, multiplicado sobre a cor. */
-  --lb-grao: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  /* O painel: escuro nos dois modos. */
+  --color-board: oklch(28% 0.048 162);
+  --color-board-2: oklch(32.5% 0.05 162);
+  --color-board-rule: oklch(40% 0.042 162);
+  --color-board-ink: oklch(95.5% 0.012 150);
+  --color-board-ink-2: oklch(81% 0.03 152);
 
-  --lb-font: "Archivo Variable", "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --color-gold: oklch(84% 0.11 86);
+  --color-gold-ink: oklch(28% 0.048 162);
+  --color-anil: oklch(42% 0.1 262);
+  --color-anil-board: oklch(82% 0.07 255);
 
-  --vp-font-family-base: var(--lb-font);
+  --color-error: oklch(50% 0.17 27);
 
-  --vp-c-bg: var(--lb-muro);
-  --vp-c-bg-alt: var(--lb-muro-2);
-  --vp-c-bg-soft: var(--lb-muro-2);
-  --vp-c-bg-elv: var(--lb-papel);
-  --vp-c-text-1: var(--lb-tinta);
-  --vp-c-text-2: var(--lb-tinta-2);
-  --vp-c-text-3: #6a675f;
-  --vp-c-divider: #cdc8bb;
-  --vp-c-gutter: #cdc8bb;
+  --color-accent: var(--color-gold);
+  --color-accent-ink: var(--color-gold-ink);
+  --color-focus: var(--color-anil);
 
-  --vp-c-brand-1: var(--lb-azul);
-  --vp-c-brand-2: #1a26c9;
-  --vp-c-brand-3: var(--lb-tinta);
-  --vp-c-brand-soft: rgba(36, 51, 255, 0.12);
+  --font-display: "Tomorrow", "Gabarito Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Gabarito Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace;
 
-  --vp-button-brand-bg: var(--lb-tinta);
-  --vp-button-brand-text: var(--lb-amarelo);
-  --vp-button-brand-hover-bg: var(--lb-azul);
-  --vp-button-brand-hover-text: #ffffff;
-  --vp-button-brand-active-bg: var(--lb-azul);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
 
-  --vp-nav-bg-color: var(--lb-muro);
-  --vp-sidebar-bg-color: var(--lb-muro);
+  /* Valores do modo escuro, aplicados pelo bloco .dark abaixo. */
+  --escuro-paper: oklch(19% 0.028 162);
+  --escuro-paper-2: oklch(22.5% 0.033 162);
+  --escuro-paper-3: oklch(27% 0.038 162);
+  --escuro-ink: oklch(94.5% 0.012 150);
+  --escuro-ink-2: oklch(81% 0.022 150);
+  --escuro-muted: oklch(70% 0.024 155);
+  --escuro-rule: oklch(33% 0.03 162);
+  --escuro-board: oklch(24% 0.044 162);
+  --escuro-board-2: oklch(28.5% 0.048 162);
+  --escuro-board-rule: oklch(37% 0.04 162);
+  --escuro-anil: oklch(80% 0.07 255);
+  --escuro-error: oklch(76% 0.12 27);
+
+  --vp-font-family-base: var(--font-body);
+  --vp-font-family-mono: var(--font-mono);
+
+  --vp-c-bg: var(--color-paper);
+  --vp-c-bg-alt: var(--color-paper-2);
+  --vp-c-bg-soft: var(--color-paper-2);
+  --vp-c-bg-elv: var(--color-paper);
+  --vp-c-text-1: var(--color-ink);
+  --vp-c-text-2: var(--color-ink-2);
+  --vp-c-text-3: var(--color-muted);
+  --vp-c-divider: var(--color-rule);
+  --vp-c-gutter: var(--color-rule);
+  --vp-c-border: var(--color-rule);
+
+  --vp-c-brand-1: var(--color-anil);
+  --vp-c-brand-2: var(--color-ink);
+  --vp-c-brand-3: var(--color-board);
+  --vp-c-brand-soft: color-mix(in oklab, var(--color-anil) 12%, transparent);
+
+  --vp-c-default-soft: var(--color-paper-3);
+  --vp-code-bg: var(--color-paper-3);
+  --vp-code-color: var(--color-ink);
+  --vp-code-block-bg: var(--color-paper-2);
+
+  --vp-button-brand-bg: var(--color-board);
+  --vp-button-brand-text: var(--color-board-ink);
+  --vp-button-brand-border: var(--color-board);
+  --vp-button-brand-hover-bg: var(--color-ink);
+  --vp-button-brand-hover-text: var(--color-gold);
+  --vp-button-brand-hover-border: var(--color-ink);
+  --vp-button-brand-active-bg: var(--color-ink);
+  --vp-button-brand-active-text: var(--color-gold);
+
+  --vp-nav-bg-color: var(--color-paper);
+  --vp-local-nav-bg-color: var(--color-paper);
+  --vp-sidebar-bg-color: var(--color-paper-2);
+
+  --vp-custom-block-tip-bg: var(--color-paper-2);
+  --vp-custom-block-tip-border: var(--color-rule);
+  --vp-custom-block-info-bg: var(--color-paper-2);
+  --vp-custom-block-warning-bg: color-mix(in oklab, var(--color-gold) 26%, var(--color-paper));
+  --vp-custom-block-warning-border: color-mix(in oklab, var(--color-gold) 60%, var(--color-ink));
+  --vp-custom-block-warning-text: var(--color-ink);
 }
 
 .dark {
-  --lb-muro: #000000;
-  --lb-muro-2: #161512;
-  --lb-papel: #1d1c19;
-  --lb-tinta: #f4f1e8;
-  --lb-tinta-2: #bdb8ab;
+  --color-paper: var(--escuro-paper);
+  --color-paper-2: var(--escuro-paper-2);
+  --color-paper-3: var(--escuro-paper-3);
+  --color-ink: var(--escuro-ink);
+  --color-ink-2: var(--escuro-ink-2);
+  --color-muted: var(--escuro-muted);
+  --color-rule: var(--escuro-rule);
 
-  --vp-c-text-3: #8d887c;
-  --vp-c-divider: #2d2b26;
-  --vp-c-gutter: #2d2b26;
-  --vp-c-brand-1: #9aa2ff;
-  --vp-c-brand-2: #c3c8ff;
-  --vp-c-brand-soft: rgba(154, 162, 255, 0.16);
+  --color-board: var(--escuro-board);
+  --color-board-2: var(--escuro-board-2);
+  --color-board-rule: var(--escuro-board-rule);
 
-  --vp-button-brand-bg: var(--lb-amarelo);
-  --vp-button-brand-text: #000000;
-  --vp-button-brand-hover-bg: #ffffff;
-  --vp-button-brand-hover-text: #000000;
-  --vp-button-brand-active-bg: #ffffff;
+  --color-anil: var(--escuro-anil);
+  --color-error: var(--escuro-error);
+  --color-focus: var(--color-gold);
+
+  --vp-button-brand-bg: var(--color-gold);
+  --vp-button-brand-text: var(--color-gold-ink);
+  --vp-button-brand-border: var(--color-gold);
+  --vp-button-brand-hover-bg: var(--color-ink);
+  --vp-button-brand-hover-text: var(--color-gold-ink);
+  --vp-button-brand-hover-border: var(--color-ink);
+  --vp-button-brand-active-bg: var(--color-ink);
+  --vp-button-brand-active-text: var(--color-gold-ink);
+
+  --vp-custom-block-warning-bg: color-mix(in oklab, var(--color-gold) 14%, var(--color-paper));
+  --vp-custom-block-warning-border: color-mix(in oklab, var(--color-gold) 45%, var(--color-paper));
 }
 
-/* Titulos das paginas: a voz de cartaz, condensada e pesada. */
+/* Piso: nada vaza na horizontal, foco visivel na hora, superficies do navegador no tema. */
+html,
+body {
+  overflow-x: clip;
+}
+html {
+  scrollbar-color: var(--color-muted) var(--color-paper);
+}
+body {
+  caret-color: var(--color-anil);
+}
+::selection {
+  background: color-mix(in oklab, var(--color-gold) 45%, transparent);
+  color: var(--color-ink);
+}
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  transition: none;
+}
+
+/* Titulos das paginas de documentacao: a voz do painel, sem caixa alta. */
 .vp-doc h1,
-.vp-doc h2 {
-  font-stretch: 62%;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 0;
-  line-height: 0.92;
+.vp-doc h2,
+.vp-doc h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
 }
 .vp-doc h1 {
-  font-size: clamp(2.6rem, 6vw, 3.6rem);
+  font-size: clamp(2.2rem, 4.5vw, 3rem);
+  line-height: 1.05;
 }
 .vp-doc h2 {
-  font-size: 2.2rem;
-  border-top: 3px solid var(--lb-tinta);
-  padding-top: 28px;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  border-top: 1px solid var(--color-rule);
+  padding-top: 32px;
 }
 .vp-doc h3 {
-  font-stretch: 80%;
-  font-weight: 800;
-  font-size: 1.35rem;
+  font-size: 1.25rem;
 }
 
 .vp-doc p,
@@ -106,7 +189,7 @@
   line-height: 1.7;
 }
 
-/* Dinheiro e aliquota sempre em numerais tabulares. */
+/* Dinheiro, versao e data sempre em numerais tabulares. */
 .vp-doc td,
 .vp-doc th {
   font-variant-numeric: tabular-nums;
@@ -115,53 +198,44 @@
   font-size: 0.92rem;
 }
 .vp-doc th {
-  background: var(--lb-tinta);
-  color: var(--lb-muro);
+  background: var(--color-board);
+  color: var(--color-board-ink);
+  font-weight: 600;
 }
 
 .vp-doc a {
+  color: var(--color-anil);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+.vp-doc a:hover {
   text-decoration-thickness: 2px;
 }
 
-/* Avisos do VitePress viram etiquetas coladas: borda preta, sem arredondar. */
 .vp-doc .custom-block {
-  border-radius: 0;
-  border: 2px solid var(--lb-tinta);
-}
-.vp-doc .custom-block.warning {
-  background: var(--lb-amarelo);
-  color: #000000;
-}
-.vp-doc .custom-block.warning a {
-  color: #000000;
+  border-radius: 4px;
 }
 
-/* Logo e nome na barra, condensados como o resto. */
 .VPNavBarTitle .title {
-  font-stretch: 70%;
-  font-weight: 900;
-  font-size: 1.25rem;
-  text-transform: uppercase;
-}
-
-:focus-visible {
-  outline: 3px solid var(--lb-azul);
-  outline-offset: 3px;
-}
-.dark :focus-visible {
-  outline-color: var(--lb-amarelo);
-}
-
-/* Home: no escuro o cartaz preto do npx some no muro preto e ganha o mesmo
-   registro rosa do selo. Fica aqui e nao no <style scoped> do Inicio.vue: o
-   :global(.dark) do Vue compilava so ".dark" e aplicava a sombra na pagina. */
-.dark .cartaz-cmd {
-  box-shadow: 5px 5px 0 var(--lb-rosa);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.2rem;
+  letter-spacing: -0.01em;
 }
 
 .VPFooter .message a {
-  color: var(--vp-c-brand-1);
+  color: var(--color-anil);
   text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -112,7 +112,7 @@ export default defineConfig({
     footer: {
       message:
         'Projeto independente e não oficial. Não afiliado à RFB, ao Comitê Gestor do IBS, ao Serpro ou à Núclea. Não é aconselhamento jurídico nem tributário.<br>Encontrou uma inconsistência? <a href="https://github.com/Mozurok/splitbr/issues" target="_blank" rel="noreferrer">Abra uma issue</a> que eu corrijo.',
-      copyright: "MIT · splitbr",
+      copyright: "splitbr, licença MIT",
     },
   },
 });

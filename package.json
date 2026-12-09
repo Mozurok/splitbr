@@ -16,13 +16,13 @@
     "test:site": "pnpm --filter @splitbr/client build && vitest run --config docs/site/vitest.config.ts"
   },
   "devDependencies": {
-    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/gabarito": "^5.3.1",
+    "@fontsource/tomorrow": "^5.3.1",
     "vite": "^8.4.2",
     "vitepress": "1.6.4",
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@splitbr/client": "workspace:*",
-    "gsap": "^3.15.1"
+    "@splitbr/client": "workspace:*"
   }
 }

@@ -1,0 +1,43 @@
+<!doctype html>
+<!--
+  Fonte da imagem de compartilhamento (public/og-image.png), tema "pregao".
+  Regerar, da raiz do repositorio:
+    impeccable shot docs/site/assets/og-image.html --viewport 1200x630 --out <pasta>
+  e copiar o PNG para docs/site/public/og-image.png. Cores em hex convertidas
+  dos tokens OKLCH de custom.css (board, gold, board-ink, board-ink-2, board-rule).
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Tomorrow"; font-weight: 600; src: url("../../../node_modules/@fontsource/tomorrow/files/tomorrow-latin-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Gabarito"; font-weight: 400 900; src: url("../../../node_modules/@fontsource-variable/gabarito/files/gabarito-latin-wght-normal.woff2") format("woff2"); }
+  :root { --board: #0f3021; --board-2: #193c2c; --rule: #324f41; --ink: #ebf3ec; --ink-2: #b3c7b8; --gold: #eac673; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--board); color: var(--ink); font-family: "Gabarito", sans-serif; }
+  main { box-sizing: border-box; height: 100%; padding: 72px 80px; display: flex; flex-direction: column; justify-content: space-between; }
+  .marca { display: flex; align-items: center; gap: 16px; font-family: "Tomorrow", sans-serif; font-weight: 600; font-size: 34px; }
+  .marca svg { width: 52px; height: 52px; }
+  h1 { margin: 0; font-family: "Tomorrow", sans-serif; font-weight: 600; font-size: 76px; line-height: 1.02; letter-spacing: -0.02em; max-width: 15ch; }
+  p { margin: 20px 0 0; font-size: 28px; color: var(--ink-2); }
+  .base { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--rule); padding-top: 28px; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 30px; color: var(--gold); background: var(--board-2); border: 1px solid var(--rule); border-radius: 4px; padding: 14px 20px; }
+  .url { font-size: 24px; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<main>
+  <div class="marca">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#193c2c"/><g fill="none" stroke="#eac673" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 6 V15"/><path d="M16 15 L9.5 25"/><path d="M16 15 L22.5 25"/></g></svg>
+    splitbr
+  </div>
+  <div>
+    <h1>Split Payment do Brasil, aberto e testável.</h1>
+    <p>Client tipado e mock local do contrato oficial da Plataforma.</p>
+  </div>
+  <div class="base">
+    <code>npx @splitbr/mock</code>
+    <span class="url">mozurok.github.io/splitbr</span>
+  </div>
+</main>
+</body>
+</html>

@@ -229,6 +229,57 @@ body {
   text-decoration: underline;
 }
 
+/* Transicoes (Layout.vue, View Transitions API). So entram pelo script, com
+ * suporte do navegador e sem prefers-reduced-motion. */
+
+/* Tema claro/escuro: o tema novo abre em circulo a partir do botao. */
+html.pg-trocando-tema::view-transition-old(root),
+html.pg-trocando-tema::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.pg-trocando-tema::view-transition-new(root) {
+  animation: pg-abre-tema 480ms var(--ease-out);
+}
+@keyframes pg-abre-tema {
+  from {
+    clip-path: circle(0 at var(--troca-x) var(--troca-y));
+  }
+  to {
+    clip-path: circle(var(--troca-r) at var(--troca-x) var(--troca-y));
+  }
+}
+
+/* Troca de pagina: so o conteudo se move; topo e menu lateral ficam. */
+html.pg-navegando .VPContent {
+  view-transition-name: pg-conteudo;
+}
+html.pg-navegando::view-transition-old(root),
+html.pg-navegando::view-transition-new(root) {
+  animation: none;
+}
+html.pg-navegando::view-transition-group(pg-conteudo) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-out);
+}
+html.pg-navegando::view-transition-old(pg-conteudo) {
+  animation: pg-conteudo-sai 140ms ease-in both;
+}
+html.pg-navegando::view-transition-new(pg-conteudo) {
+  animation: pg-conteudo-entra 320ms var(--ease-out) both;
+}
+@keyframes pg-conteudo-sai {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pg-conteudo-entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

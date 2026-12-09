@@ -10,12 +10,16 @@
  * calcularSegregacao publicada no @splitbr/client.
  *
  * A pagina nasce completa no HTML: sem JS, so o botao de copiar e o campo de
- * valor deixam de reagir. O unico movimento e a fita de cotacoes, em CSS, que
- * para com prefers-reduced-motion.
+ * valor deixam de reagir. O movimento (movimento.ts) explica dados: o painel
+ * abre girando as placas ate a versao atual, a nota liquida contando CBS e IBS
+ * em sequencia, e o grafico desenha os degraus quando entra na tela. Nada
+ * disso roda com prefers-reduced-motion; a fita para fora da tela.
  */
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { withBase } from "vitepress";
 import DemoSplit from "./DemoSplit.vue";
+import Placa from "./Placa.vue";
+import { aoEntrarNaTela, movimentoReduzido, valorNaContagem } from "./movimento.js";
 import { calcularSplit, formatarBRL } from "./demo/engine.js";
 import { ULTIMA_CHECAGEM, cotacoes, historicoContrato, historicoPacotes } from "./painel.js";
 
@@ -25,6 +29,15 @@ const COMANDO = "npx @splitbr/mock";
 const chave = (d: string) => Number(d.split("/").reverse().join(""));
 const CHECAGEM_ANTERIOR = "22/10/2026";
 const linhas = cotacoes.map((c) => ({ ...c, nova: chave(c.data) > chave(CHECAGEM_ANTERIOR) }));
+
+// Painel: as placas giram em cascata; a linha que subiu desde a checagem
+// anterior acende quando a placa assenta, como uma cotacao que acabou de mudar.
+const PLACA_CASCATA_MS = 70;
+const painelArmado = ref(false);
+const assentadas = ref(new Set<string>());
+function assentou(ativo: string) {
+  assentadas.value = new Set(assentadas.value).add(ativo);
+}
 
 // Copiar o comando do hero.
 const copia = ref<"pronto" | "copiado" | "erro">("pronto");
@@ -69,6 +82,46 @@ const split = computed(() =>
 const brl = (c: number) => formatarBRL(c).replace(" ", " ");
 const pct = (c: number) => `${((c / base.value) * 100).toFixed(2)}%`;
 
+// A nota liquida em sequencia: a CBS sai, depois o IBS, e o que voce recebe
+// desce a cada parcela que sai (a contagem do Balatro, parcela por parcela).
+const CONTA_MS = 420;
+const IBS_ATRASO_MS = 160;
+const cbsExib = ref(split.value.cbsCentavos);
+const ibsExib = ref(split.value.ibsCentavos);
+const contando = ref<"" | "cbs" | "ibs">("");
+const notaArmada = ref(false);
+const revelando = ref(false);
+let quadro = 0;
+function liquidar() {
+  cancelAnimationFrame(quadro);
+  const alvo = split.value;
+  if (movimentoReduzido()) {
+    cbsExib.value = alvo.cbsCentavos;
+    ibsExib.value = alvo.ibsCentavos;
+    contando.value = "";
+    return;
+  }
+  const de = { cbs: cbsExib.value, ibs: ibsExib.value };
+  const t0 = performance.now();
+  const passo = (agora: number) => {
+    const t = agora - t0;
+    cbsExib.value = valorNaContagem(de.cbs, alvo.cbsCentavos, t, 0, CONTA_MS);
+    ibsExib.value = valorNaContagem(de.ibs, alvo.ibsCentavos, t, IBS_ATRASO_MS, CONTA_MS);
+    contando.value = t < CONTA_MS ? "cbs" : t < IBS_ATRASO_MS + CONTA_MS ? "ibs" : "";
+    if (contando.value) quadro = requestAnimationFrame(passo);
+    else revelando.value = false;
+  };
+  quadro = requestAnimationFrame(passo);
+}
+watch(split, liquidar);
+const liquidoExib = computed(() =>
+  contando.value || notaArmada.value ? base.value - cbsExib.value - ibsExib.value : split.value.sobrouParaEmpresaCentavos,
+);
+// Na primeira liquidacao a barra nasce inteira e cada faixa acende quando a
+// sua parcela sai (o splitter do Factorio); depois ela so acompanha o valor.
+const parcelaSaiu = (p: "cbs" | "ibs") =>
+  !notaArmada.value && (p === "cbs" || !revelando.value || contando.value !== "cbs");
+
 // Grafico de degraus: versao do contrato x tempo.
 const W = 960;
 const H = 240;
@@ -103,6 +156,48 @@ const atrasos = historicoContrato.slice(1).map((c, i) => {
   const p = historicoPacotes[i + 1];
   return { de: x(c.data), ate: x(p.data), py: y(c.versao), dias: dias(c.data, p.data), pacote: p.versao };
 });
+
+// Entradas: so armam se o movimento esta liberado e o elemento ainda nao
+// apareceu. Sem JS, ou ja visivel, tudo fica no estado final.
+const nota = ref<HTMLElement>();
+const graf = ref<HTMLElement>();
+const fita = ref<HTMLElement>();
+const grafFase = ref<"" | "armado" | "vivo">("");
+const fitaParada = ref(false);
+const desligar: (() => void)[] = [];
+onMounted(() => {
+  if (movimentoReduzido()) return;
+  painelArmado.value = true;
+  if (nota.value) {
+    const parar = aoEntrarNaTela(nota.value, () => {
+      notaArmada.value = false;
+      revelando.value = true;
+      liquidar();
+    });
+    if (parar) {
+      notaArmada.value = true;
+      cbsExib.value = 0;
+      ibsExib.value = 0;
+      desligar.push(parar);
+    }
+  }
+  if (graf.value) {
+    const parar = aoEntrarNaTela(graf.value, () => (grafFase.value = "vivo"));
+    if (parar) {
+      grafFase.value = "armado";
+      desligar.push(parar);
+    }
+  }
+  if (fita.value && typeof IntersectionObserver !== "undefined") {
+    const obs = new IntersectionObserver(([e]) => (fitaParada.value = !e.isIntersecting));
+    obs.observe(fita.value);
+    desligar.push(() => obs.disconnect());
+  }
+});
+onBeforeUnmount(() => {
+  cancelAnimationFrame(quadro);
+  desligar.forEach((f) => f());
+});
 </script>
 
 <template>
@@ -126,7 +221,7 @@ const atrasos = historicoContrato.slice(1).map((c, i) => {
           </div>
         </div>
 
-        <figure class="pg-painel" aria-labelledby="pg-painel-titulo">
+        <figure class="pg-painel" :class="{ armado: painelArmado }" aria-labelledby="pg-painel-titulo">
           <figcaption class="pg-painel-topo">
             <span id="pg-painel-titulo">Versões oficiais que o splitbr acompanha</span>
             <span class="pg-painel-data">checado em {{ ULTIMA_CHECAGEM }}</span>
@@ -141,7 +236,11 @@ const atrasos = historicoContrato.slice(1).map((c, i) => {
               </tr>
             </thead>
             <tbody>
-              <tr v-for="l in linhas" :key="l.ativo" :class="{ base: l.geraOsPacotes }">
+              <tr
+                v-for="(l, i) in linhas"
+                :key="l.ativo"
+                :class="{ base: l.geraOsPacotes, subiu: l.nova, assentou: assentadas.has(l.ativo) }"
+              >
                 <th scope="row">
                   <span class="pg-ativo">{{ l.ativo }}</span>
                   <span class="pg-emissor">{{ l.geraOsPacotes ? "gera os pacotes" : l.emissor }}</span>
@@ -150,7 +249,7 @@ const atrasos = historicoContrato.slice(1).map((c, i) => {
                   <svg v-if="l.nova" class="pg-alta" viewBox="0 0 10 8" width="10" height="8" aria-hidden="true">
                     <path d="M5 0 10 8H0z" />
                   </svg>
-                  {{ l.atual }}
+                  <Placa :valor="l.atual" :atraso="i * PLACA_CASCATA_MS" @assentou="assentou(l.ativo)" />
                   <span v-if="l.nova" class="visually-hidden">, nova desde {{ CHECAGEM_ANTERIOR }}</span>
                 </td>
                 <td class="num pg-anterior">{{ l.anterior }}</td>
@@ -161,7 +260,7 @@ const atrasos = historicoContrato.slice(1).map((c, i) => {
         </figure>
       </div>
 
-      <div class="pg-fita" aria-hidden="true">
+      <div ref="fita" class="pg-fita" :class="{ parada: fitaParada }" aria-hidden="true">
         <ul class="pg-fita-trilho">
           <li v-for="(l, i) in [...linhas, ...linhas]" :key="i">
             <span>{{ l.ativo }}</span>
@@ -198,7 +297,7 @@ const atrasos = historicoContrato.slice(1).map((c, i) => {
           </p>
         </div>
 
-        <div class="pg-nota">
+        <div ref="nota" class="pg-nota">
           <table class="pg-nota-tabela">
             <caption class="visually-hidden">Liquidação do boleto</caption>
             <tbody>
@@ -206,24 +305,24 @@ const atrasos = historicoContrato.slice(1).map((c, i) => {
                 <th scope="row">Pago pelo cliente</th>
                 <td class="num">{{ brl(base) }}</td>
               </tr>
-              <tr>
+              <tr :class="{ contando: contando === 'cbs' }">
                 <th scope="row"><i class="pg-cor cbs" aria-hidden="true" />CBS para a União</th>
-                <td class="num">{{ brl(split.cbsCentavos) }}</td>
+                <td class="num">{{ brl(cbsExib) }}</td>
               </tr>
-              <tr>
+              <tr :class="{ contando: contando === 'ibs' }">
                 <th scope="row"><i class="pg-cor ibs" aria-hidden="true" />IBS para estados e municípios</th>
-                <td class="num">{{ brl(split.ibsCentavos) }}</td>
+                <td class="num">{{ brl(ibsExib) }}</td>
               </tr>
-              <tr class="pg-liquido">
+              <tr class="pg-liquido" :class="{ contando: !!contando }">
                 <th scope="row"><i class="pg-cor voce" aria-hidden="true" />Você recebe</th>
-                <td class="num">{{ brl(split.sobrouParaEmpresaCentavos) }}</td>
+                <td class="num">{{ brl(liquidoExib) }}</td>
               </tr>
             </tbody>
           </table>
           <div class="pg-barra" aria-hidden="true">
             <span class="voce" :style="{ flexBasis: pct(split.sobrouParaEmpresaCentavos) }" />
-            <span class="cbs" :style="{ flexBasis: pct(split.cbsCentavos) }" />
-            <span class="ibs" :style="{ flexBasis: pct(split.ibsCentavos) }" />
+            <span class="cbs" :class="{ apagada: !parcelaSaiu('cbs') }" :style="{ flexBasis: pct(split.cbsCentavos) }" />
+            <span class="ibs" :class="{ apagada: !parcelaSaiu('ibs') }" :style="{ flexBasis: pct(split.ibsCentavos) }" />
           </div>
           <p class="pg-fonte">
             Cada valor sai da <code>calcularSegregacao()</code> publicada no <code>@splitbr/client</code>, em centavos
@@ -281,7 +380,7 @@ const atrasos = historicoContrato.slice(1).map((c, i) => {
     <section class="pg-secao pg-grafico" aria-labelledby="pg-graf-titulo">
       <div class="pg-wrap">
         <h2 id="pg-graf-titulo">O governo muda o contrato, os pacotes acompanham.</h2>
-        <figure class="pg-graf">
+        <figure ref="graf" class="pg-graf" :class="grafFase">
           <div class="pg-graf-rolagem" tabindex="0" role="group" aria-label="Gráfico do contrato e dos pacotes">
           <svg :viewBox="`0 0 ${W} ${H}`" role="img" aria-labelledby="pg-graf-desc">
             <desc id="pg-graf-desc">
@@ -302,8 +401,8 @@ const atrasos = historicoContrato.slice(1).map((c, i) => {
               <rect :x="a.de" :y="a.py - 7" :width="a.ate - a.de" height="14" />
               <text :x="(a.de + a.ate) / 2" :y="a.py - 14" text-anchor="middle">{{ a.dias }} dias</text>
             </g>
-            <path class="serie pacotes" :d="linhaPacotes" />
-            <path class="serie contrato" :d="linhaContrato" />
+            <path class="serie pacotes" :d="linhaPacotes" pathLength="1" />
+            <path class="serie contrato" :d="linhaContrato" pathLength="1" />
           </svg>
           </div>
           <figcaption class="pg-legenda">

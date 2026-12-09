@@ -236,7 +236,7 @@
   fill: var(--color-gold);
 }
 
-/* A fita de cotacoes: o unico movimento da pagina. */
+/* A fita de cotacoes: corre sozinha, para no hover e fora da tela. */
 .pg-fita {
   margin-top: clamp(40px, 6vw, 64px);
   border-top: 1px solid var(--color-board-rule);
@@ -250,7 +250,8 @@
   list-style: none;
   animation: pg-fita 56s linear infinite;
 }
-.pg-fita:hover .pg-fita-trilho {
+.pg-fita:hover .pg-fita-trilho,
+.pg-fita.parada .pg-fita-trilho {
   animation-play-state: paused;
 }
 .pg-fita li {
@@ -307,7 +308,7 @@
 }
 .pg-liq-texto > p {
   margin-top: 20px;
-  max-width: 44ch;
+  max-width: 46ch;
   font-size: 1.125rem;
   line-height: 1.6;
   color: var(--color-ink-2);
@@ -651,5 +652,117 @@
   }
   .pg-comando code {
     font-size: 0.95rem;
+  }
+}
+
+/* ---------- Movimento (movimento.ts) ----------
+ * Cada efeito explica um dado. Nada aqui esconde conteudo sem JS: as classes
+ * "armado" so entram pelo script, com o movimento liberado. */
+
+/* Placas Solari do painel: a largura vem do caractere final, a face gira por cima. */
+.pg-placa {
+  display: inline-flex;
+}
+.pg-placa-ch {
+  position: relative;
+  display: inline-block;
+}
+.pg-placa-face {
+  display: none;
+}
+.pg-placa.girando .pg-placa-ch {
+  color: transparent;
+}
+.pg-placa.girando .pg-placa-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  text-align: center;
+  color: var(--color-gold);
+  transform-origin: 50% 55%;
+}
+
+/* A linha que subiu acende quando a placa assenta, como cotacao que acabou de mudar. */
+.pg-painel.armado tr.subiu .pg-alta {
+  transform: scale(0);
+  transition: transform var(--dur-short) var(--ease-out);
+}
+.pg-painel.armado tr.subiu.assentou .pg-alta {
+  transform: scale(1);
+}
+.pg-painel.armado tr.subiu.assentou > * {
+  animation: pg-tique 1200ms var(--ease-out);
+}
+@keyframes pg-tique {
+  from {
+    background-color: color-mix(in oklab, var(--color-gold) 16%, transparent);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+/* Linhas que se leem de lado a lado ganham um trilho no hover. */
+.pg-tabela tbody tr > *,
+.pg-papeis tbody tr > * {
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.pg-tabela tbody tr:hover > * {
+  background-color: color-mix(in oklab, var(--color-board-rule) 45%, transparent);
+}
+.pg-papeis tbody tr:hover > * {
+  background-color: color-mix(in oklab, var(--color-paper-3) 55%, transparent);
+}
+
+/* Nota: a cor da parcela que esta saindo pulsa; o liquido acompanha. */
+.pg-nota .pg-cor {
+  transition: transform var(--dur-micro) var(--ease-out);
+}
+.pg-nota tr.contando .pg-cor {
+  transform: scale(1.5);
+}
+.pg-nota tr.contando td {
+  color: var(--color-ink-2);
+}
+.pg-nota td {
+  transition: color var(--dur-short) var(--ease-out);
+}
+.pg-barra span {
+  transition: background-color var(--dur-short) var(--ease-out);
+}
+.pg-barra .apagada {
+  background-color: var(--color-board);
+}
+
+/* Grafico: os degraus se desenham quando entram na tela, contrato antes dos pacotes. */
+.pg-graf .serie {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.pg-graf.armado .serie {
+  stroke-dashoffset: 1;
+}
+.pg-graf.armado .atraso {
+  opacity: 0;
+}
+.pg-graf.vivo .serie {
+  transition: stroke-dashoffset 1100ms var(--ease-out);
+}
+.pg-graf.vivo .pacotes {
+  transition-delay: 350ms;
+}
+.pg-graf.vivo .atraso {
+  transition: opacity var(--dur-short) var(--ease-out) 1200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-painel.armado tr.subiu .pg-alta {
+    transform: none;
+  }
+  .pg-painel.armado tr.subiu.assentou > * {
+    animation: none;
+  }
+  .pg-nota tr.contando .pg-cor {
+    transform: none;
   }
 }

@@ -5,7 +5,7 @@
  * unico claro; o modo livre e secundario. Toggle legivel. Palco claro (D-13).
  * Todo numero vem da calcularSegregacao publicada (D-1). SSR-safe.
  */
-import { computed, reactive, ref, watch } from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import { calcularSplit, formatarBRL } from "./demo/engine.js";
 import { livreParaCaso, type EntradaLivre } from "./demo/estado.js";
 import { casos } from "./demo/casos.js";
@@ -84,15 +84,19 @@ function copiar() {
     });
   }
 }
-function escolherCaso(i: number) { casoIdx.value = i; passoIdx.value = 0; }
-function proximo() { if (!ultimoPasso.value) passoIdx.value += 1; }
-function voltar() { if (passoIdx.value > 0) passoIdx.value -= 1; }
+// O passo novo entra pelo lado para onde a venda andou.
+const direcao = ref<"avanca" | "volta">("avanca");
+const comScript = ref(false);
+onMounted(() => (comScript.value = true));
+function escolherCaso(i: number) { direcao.value = "avanca"; casoIdx.value = i; passoIdx.value = 0; }
+function proximo() { if (!ultimoPasso.value) { direcao.value = "avanca"; passoIdx.value += 1; } }
+function voltar() { if (passoIdx.value > 0) { direcao.value = "volta"; passoIdx.value -= 1; } }
 function trocarModo(m: Modo) { modo.value = m; passoIdx.value = 0; }
 function pct(n: number) { return n.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%"; }
 </script>
 
 <template>
-  <div class="splitbr-demo demo">
+  <div class="splitbr-demo demo" :data-js="comScript || null">
     <header class="cabeca">
       <div class="modos" role="tablist" aria-label="Modo da demo">
         <button role="tab" :aria-selected="modo === 'guiado'" :class="{ ativo: modo === 'guiado' }" @click="trocarModo('guiado')">
@@ -117,9 +121,13 @@ function pct(n: number) { return n.toLocaleString("pt-BR", { maximumFractionDigi
             <span class="passo-num">Passo {{ passoIdx + 1 }} de {{ casoAtivo.passos.length }}</span>
             <div class="trilha"><div class="preenchido" :style="{ transform: `scaleX(${progresso})` }" /></div>
           </div>
-          <h3 class="passo-titulo">{{ passo.titulo }}</h3>
-          <p class="passo-texto">{{ passo.narrativa }}</p>
-          <p v-if="passo.coachTip" class="coach">{{ passo.coachTip }}</p>
+          <Transition :name="`passo-${direcao}`" mode="out-in">
+            <div :key="`${casoIdx}-${passoIdx}`" class="passo-corpo">
+              <h3 class="passo-titulo">{{ passo.titulo }}</h3>
+              <p class="passo-texto">{{ passo.narrativa }}</p>
+              <p v-if="passo.coachTip" class="coach">{{ passo.coachTip }}</p>
+            </div>
+          </Transition>
           <div class="nav">
             <button class="btn ghost" type="button" :disabled="passoIdx === 0" @click="voltar">Voltar</button>
             <button v-if="!ultimoPasso" class="btn primario" type="button" @click="proximo">Próximo passo</button>
@@ -187,12 +195,12 @@ function pct(n: number) { return n.toLocaleString("pt-BR", { maximumFractionDigi
 
 <style scoped>
 .demo { color: var(--demo-text-1); background: var(--demo-bg); border: 1px solid var(--demo-border); border-radius: var(--demo-radius); padding: clamp(20px, 4vw, 40px); box-shadow: var(--demo-shadow); margin: 28px 0; }
-.cabeca { margin-bottom: 22px; }
+.cabeca { margin-bottom: 24px; }
 .cod-nota code { color: var(--demo-text-1); }
 
 /* Toggle legivel: pilula ativa inequivoca */
-.modos { display: inline-flex; gap: 6px; background: var(--demo-surface); border: 1px solid var(--demo-border); border-radius: 999px; padding: 5px; }
-.modos button { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; color: var(--demo-text-2); padding: 9px 18px; border-radius: 999px; font-weight: 600; font-size: 0.92rem; cursor: pointer; transition: background var(--demo-dur) var(--demo-ease), color var(--demo-dur) var(--demo-ease); }
+.modos { display: inline-flex; gap: 8px; background: var(--demo-surface); border: 1px solid var(--demo-border); border-radius: 999px; padding: 4px; }
+.modos button { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--demo-text-2); padding: 8px 20px; border-radius: 999px; font-weight: 600; font-size: 0.92rem; cursor: pointer; transition: background var(--demo-dur) var(--demo-ease), color var(--demo-dur) var(--demo-ease); }
 .modos button.ativo { background: var(--demo-cta-bg); color: var(--demo-cta-fg); box-shadow: var(--demo-shadow-card); }
 .modo-i { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 999px; background: color-mix(in srgb, var(--demo-cta-fg) 22%, transparent); font-size: 0.78rem; font-weight: 800; }
 .modos button:not(.ativo) .modo-i { background: var(--demo-border); color: var(--demo-accent-text); }
@@ -200,30 +208,31 @@ function pct(n: number) { return n.toLocaleString("pt-BR", { maximumFractionDigi
 .principal { display: grid; grid-template-columns: 1fr; gap: var(--demo-gap); align-items: start; }
 .coluna-demo { display: flex; flex-direction: column; gap: var(--demo-gap); }
 
-.palco { display: flex; flex-direction: column; gap: 14px; background: var(--demo-surface); border-radius: var(--demo-radius-sm); padding: 22px; }
+.palco { display: flex; flex-direction: column; gap: 16px; background: var(--demo-surface); border-radius: var(--demo-radius-sm); padding: 24px; }
 .casos-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-.casos-tabs button { border: 1px solid var(--demo-border); background: var(--demo-card); color: var(--demo-text-2); border-radius: 999px; padding: 6px 13px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: background-color var(--demo-dur) var(--demo-ease), color var(--demo-dur) var(--demo-ease), border-color var(--demo-dur) var(--demo-ease); }
+.casos-tabs button { border: 1px solid var(--demo-border); background: var(--demo-card); color: var(--demo-text-2); border-radius: 999px; padding: 8px 12px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: background-color var(--demo-dur) var(--demo-ease), color var(--demo-dur) var(--demo-ease), border-color var(--demo-dur) var(--demo-ease); }
 .casos-tabs button.ativo { border-color: var(--demo-cta-bg); color: var(--demo-cta-fg); background: var(--demo-cta-bg); }
 .passo-num { font-size: 0.85rem; color: var(--demo-text-2); font-weight: 600; }
-.trilha { height: 6px; background: var(--demo-border); border-radius: 3px; margin-top: 6px; overflow: hidden; }
+.trilha { height: 6px; background: var(--demo-border); border-radius: 3px; margin-top: 8px; overflow: hidden; }
 .preenchido { height: 100%; width: 100%; transform-origin: left center; background: var(--demo-gradient); transition: transform var(--demo-dur) var(--demo-ease); }
+.passo-corpo { display: flex; flex-direction: column; gap: 16px; }
 .passo-titulo { margin: 4px 0 0; font: var(--demo-font-title); border: 0; padding: 0; }
 .passo-texto { margin: 0; color: var(--demo-text-1); font-size: 1.02rem; }
-.coach { margin: 0; padding: 12px 14px; background: color-mix(in srgb, var(--demo-accent) 12%, var(--demo-card)); border: 1px solid color-mix(in srgb, var(--demo-accent) 35%, var(--demo-card)); border-radius: 4px; font-size: 0.9rem; }
-.nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.coach { margin: 0; padding: 12px 16px; background: color-mix(in srgb, var(--demo-accent) 12%, var(--demo-card)); border: 1px solid color-mix(in srgb, var(--demo-accent) 35%, var(--demo-card)); border-radius: 4px; font-size: 0.9rem; }
+.nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; }
 
 .campo { display: flex; flex-direction: column; gap: 8px; }
 .rotulo { font-size: 0.88rem; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
 .tag { font-variant-numeric: tabular-nums; color: var(--demo-accent-text); font-weight: 800; }
-.valor-in { display: flex; align-items: center; gap: 6px; background: var(--demo-card); border: 1px solid var(--demo-border); border-radius: 10px; padding: 9px 13px; }
+.valor-in { display: flex; align-items: center; gap: 8px; background: var(--demo-card); border: 1px solid var(--demo-border); border-radius: 10px; padding: 8px 12px; }
 .prefixo { color: var(--demo-text-2); font-weight: 700; }
 .valor-in input { border: 0; background: transparent; color: var(--demo-text-1); font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; width: 100%; outline: none; }
 input[type="range"] { width: 100%; accent-color: var(--demo-cta-bg); }
 .segmentos { display: flex; gap: 8px; }
-.segmentos button { flex: 1; border: 1px solid var(--demo-border); background: var(--demo-card); color: var(--demo-text-1); border-radius: 10px; padding: 9px; font-weight: 600; cursor: pointer; }
+.segmentos button { flex: 1; border: 1px solid var(--demo-border); background: var(--demo-card); color: var(--demo-text-1); border-radius: 10px; padding: 8px; font-weight: 600; cursor: pointer; }
 .segmentos button.ativo { border-color: var(--demo-cta-bg); background: var(--demo-cta-bg); color: var(--demo-cta-fg); }
 
-.btn { border: 0; border-radius: 10px; padding: 11px 20px; font-weight: 700; cursor: pointer; transition: transform var(--demo-dur) var(--demo-ease), background var(--demo-dur) var(--demo-ease); }
+.btn { border: 0; border-radius: 10px; padding: 12px 20px; font-weight: 700; cursor: pointer; transition: transform var(--demo-dur) var(--demo-ease), background var(--demo-dur) var(--demo-ease); }
 .btn.primario { background: var(--demo-cta-bg); color: var(--demo-cta-fg); box-shadow: var(--demo-shadow-card); }
 .btn.primario:hover { background: var(--demo-cta-hover); transform: translateY(-1px); }
 .btn.ghost { background: transparent; color: var(--demo-accent-text); border: 1px solid var(--demo-border); }
@@ -233,33 +242,47 @@ input[type="range"] { width: 100%; accent-color: var(--demo-cta-bg); }
 .resultado { display: flex; flex-direction: column; gap: 12px; }
 .manchetes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 480px) { .manchetes { grid-template-columns: 1fr; } }
-.manchete { border-radius: var(--demo-radius-sm); padding: 18px 20px; background: var(--demo-card); border: 1px solid var(--demo-border); box-shadow: var(--demo-shadow-card); }
+.manchete { border-radius: var(--demo-radius-sm); padding: 20px 20px; background: var(--demo-card); border: 1px solid var(--demo-border); box-shadow: var(--demo-shadow-card); }
 .m-rotulo { display: block; font-size: 0.85rem; color: var(--demo-text-2); font-weight: 600; }
-.m-num { display: block; font: var(--demo-num); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.02em; margin-top: 6px; transition: color var(--demo-dur) var(--demo-ease); }
+.m-num { display: block; font: var(--demo-num); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.02em; margin-top: 8px; transition: color var(--demo-dur) var(--demo-ease); }
 .manchete.fisco.vivo .m-num { color: var(--demo-fisco); }
 .manchete.empresa.vivo { border-color: var(--demo-empresa); background: color-mix(in srgb, var(--demo-empresa) 7%, var(--demo-card)); }
 .manchete.empresa.vivo .m-num { color: var(--demo-empresa); }
 .fluxo { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--demo-border); }
 .fluxo-empresa { background: var(--demo-empresa); }
 .fluxo-fisco { background: var(--demo-fisco); }
-.placeholder { margin: 0; padding: 16px 18px; color: var(--demo-text-2); background: var(--demo-surface); border-radius: var(--demo-radius-sm); font-size: 0.9rem; }
-.breakdown { background: var(--demo-surface); border-radius: var(--demo-radius-sm); padding: 4px 18px 14px; }
-.breakdown summary { cursor: pointer; font-size: 0.85rem; color: var(--demo-text-2); padding: 10px 0; font-weight: 600; }
+.placeholder { margin: 0; padding: 16px 20px; color: var(--demo-text-2); background: var(--demo-surface); border-radius: var(--demo-radius-sm); font-size: 0.9rem; }
+.breakdown { background: var(--demo-surface); border-radius: var(--demo-radius-sm); padding: 4px 20px 16px; }
+.breakdown summary { cursor: pointer; font-size: 0.85rem; color: var(--demo-text-2); padding: 12px 0; font-weight: 600; }
 .linha { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--demo-border); }
-.linha.sub { padding-left: 14px; color: var(--demo-text-2); }
+.linha.sub { padding-left: 16px; color: var(--demo-text-2); }
 .linha.total { font-weight: 700; }
 .linha .v { font-variant-numeric: tabular-nums; }
 
 .coluna-codigo { display: flex; flex-direction: column; border: 1px solid var(--demo-border); border-radius: var(--demo-radius-sm); overflow: hidden; background: var(--demo-card); box-shadow: var(--demo-shadow-card); }
-.cod-cab { display: flex; align-items: center; justify-content: space-between; padding: 11px 15px; border-bottom: 1px solid var(--demo-border); background: var(--demo-surface); }
+.cod-cab { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--demo-border); background: var(--demo-surface); }
 .cod-titulo { font-size: 0.85rem; font-weight: 600; color: var(--demo-text-2); }
-.cod-copiar { border: 1px solid var(--demo-border); background: var(--demo-card); color: var(--demo-accent-text); border-radius: 6px; padding: 4px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+.cod-copiar { border: 1px solid var(--demo-border); background: var(--demo-card); color: var(--demo-accent-text); border-radius: 6px; padding: 4px 12px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
 .cod-bloco { margin: 0; padding: 16px; overflow-x: auto; font-size: 0.82rem; line-height: 1.55; }
 .cod-bloco code { font-family: var(--vp-font-family-mono, monospace); color: var(--demo-text-1); white-space: pre; }
-.cod-nota { margin: 0; padding: 12px 15px; border-top: 1px solid var(--demo-border); font-size: 0.75rem; color: var(--demo-text-2); }
+.cod-nota { margin: 0; padding: 12px 16px; border-top: 1px solid var(--demo-border); font-size: 0.75rem; color: var(--demo-text-2); }
 
-.aviso { margin: 18px 0 0; font-size: 0.78rem; color: var(--demo-text-2); }
+.aviso { margin: 20px 0 0; font-size: 0.78rem; color: var(--demo-text-2); }
 
 /* Foco de teclado visivel (a11y) */
 .demo :focus-visible { outline: 3px solid var(--demo-accent); outline-offset: 2px; border-radius: 6px; }
+/* Clique: o botao afunda um pouco, rapido. */
+.btn:active:not(:disabled), .cod-copiar:active, .casos-tabs button:active, .modos button:active, .segmentos button:active { transform: scale(0.97); }
+.cod-copiar, .casos-tabs button, .modos button, .segmentos button { white-space: nowrap; transition-property: background-color, color, border-color, transform; }
+.passo-avanca-enter-active,
+.passo-volta-enter-active { transition: opacity 220ms var(--demo-ease), transform 220ms var(--demo-ease); }
+.passo-avanca-leave-active,
+.passo-volta-leave-active { transition: opacity 110ms ease-in, transform 110ms ease-in; }
+[data-js] .passo-avanca-enter-from { opacity: 0; transform: translateX(16px); }
+[data-js] .passo-avanca-leave-to { opacity: 0; transform: translateX(-8px); }
+[data-js] .passo-volta-enter-from { opacity: 0; transform: translateX(-16px); }
+[data-js] .passo-volta-leave-to { opacity: 0; transform: translateX(8px); }
+@media (prefers-reduced-motion: reduce) {
+  [data-js] .passo-avanca-enter-from, [data-js] .passo-avanca-leave-to, [data-js] .passo-volta-enter-from, [data-js] .passo-volta-leave-to { transform: none; }
+}
 </style>

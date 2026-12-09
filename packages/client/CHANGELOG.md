@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 (2026-12-09)
+
+Sem mudança de API: o client segue gerado do **OpenAPI v1.1.1**. Sai junto com o `@splitbr/mock` 0.3.1 para as versões dos dois pacotes seguirem iguais.
+
+- `VERSION` passa a `"0.3.1"`.
+- Ferramentas de build e teste atualizadas (`tsdown` 0.23, `vitest` 5). Fora a constante `VERSION`, o JavaScript gerado é idêntico byte a byte ao da 0.3.0, e as declarações de tipo exportam os mesmos nomes.
+
 ## 0.3.0 (2026-10-22)
 
 **Quebra compatibilidade nos tipos.** Migra para o contrato oficial **OpenAPI v1.1.1**, publicado pelo CGIBS em 24/09/2026 e aprovado pelo Ato Técnico Conjunto RFB/CGIBS nº 5. Rotas e nomes de schema não mudaram. Veja o [guia de migração](https://mozurok.github.io/splitbr/migracao).

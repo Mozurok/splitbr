@@ -1,49 +1,50 @@
 /**
- * Tokens da demo interativa no tema "lambe-lambe" (redesign de 2026-10-22).
- * Palco sempre claro (D-13): a demo e um cartaz de papel colado no muro e nao
- * troca com o tema do site, para nao repetir o FAIL de "tudo na mesma cor" no
- * modo escuro (D-10). Bordas pretas grossas, sem arredondar, e as cores dos
- * destinos iguais as do site: o fisco em azul, o liquido da empresa em preto.
+ * Tokens da demo interativa no tema "linha" (2026-12-09). A demo acompanha o
+ * modo do site: todos os valores sao tokens de custom.css, que ja trocam no
+ * escuro. O fisco no azul do IBS, o liquido da empresa no verde de voce; os
+ * passos andam numa linha de metro.
  */
 
 .splitbr-demo {
-  --demo-bg: #fbfaf6;
-  --demo-surface: #ece9e0;
-  --demo-card: #ffffff;
-  --demo-border: #000000;
+  --demo-bg: var(--color-paper);
+  --demo-surface: var(--color-paper-2);
+  --demo-card: var(--color-paper);
+  --demo-border: var(--color-rule);
 
-  --demo-text-1: #000000;
-  --demo-text-2: #3c3a35;
+  --demo-text-1: var(--color-ink);
+  --demo-text-2: var(--color-ink-2);
 
-  --demo-accent: #2433ff;
-  --demo-accent-text: #1a26c9;
-  --demo-cta-bg: #000000;
-  --demo-cta-fg: #ffe600;
-  --demo-cta-hover: #2433ff;
+  --demo-accent: var(--color-link);
+  --demo-accent-text: var(--color-link);
+  --demo-cta-bg: var(--linha-pagamento);
+  --demo-cta-fg: var(--color-estacao);
+  --demo-cta-hover: var(--color-ink);
 
-  --demo-gradient: linear-gradient(90deg, #ffe600, #ff6a13, #ff2d87);
+  --demo-gradient: var(--linha-cbs);
+  --demo-linha: var(--linha-voce);
 
-  --demo-fisco: #2433ff;
-  --demo-empresa: #000000;
-  --demo-atencao: #d1004f;
+  --demo-fisco: var(--linha-ibs-texto);
+  --demo-empresa: var(--linha-voce-texto);
+  --demo-atencao: var(--color-error);
 
-  /* extra-condensed (62,5%) dentro do atalho font: o atalho zeraria um
-     font-stretch declarado a parte. */
-  --demo-font-title: 900 extra-condensed 1.9rem / 0.95 var(--lb-font, "Arial Narrow", sans-serif);
-  --demo-num: 900 extra-condensed clamp(2.4rem, 4.6vw, 3.6rem) / 0.9 var(--lb-font, "Arial Narrow", sans-serif);
+  --demo-font-title: 800 1.5rem / 1.15 var(--font-display);
+  --demo-num: 800 clamp(1.6rem, 3vw, 2.4rem) / 1 var(--font-display);
 
-  --demo-radius: 0px;
-  --demo-radius-sm: 0px;
+  --demo-radius: 16px;
+  --demo-radius-sm: 12px;
   --demo-gap: 16px;
-  --demo-shadow: 8px 8px 0 #000000;
+  --demo-shadow: none;
   --demo-shadow-card: none;
 
-  --demo-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --demo-ease: var(--ease-out);
   --demo-dur: 220ms;
+  --demo-ease-trem: var(--ease-trem);
+  --demo-dur-trem: 560ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .splitbr-demo {
     --demo-dur: 0ms;
+    --demo-dur-trem: 0ms;
   }
 }

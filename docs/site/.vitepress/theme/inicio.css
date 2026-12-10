@@ -1,0 +1,1248 @@
+/* Hallmark · shape: mapa de metro · genre: modern-minimal · theme: custom · redesign: full · job: try · idea: "o pagamento e uma linha de metro que se divide em tres na estacao Liquidacao" · vibe: "mapa do metro de SP e Mini Metro, Brasil em cores apagadas, vivo"
+ * paper: oklch(97.6% 0.004 240) · accent: oklch(57% 0.105 155) · display: Overpass · body: Overpass · hero: o mapa na largura toda, titulo e comando no cartucho da legenda, a linha se divide e a verde desce como eixo · nav: a do VitePress, no tema · footer: o do VitePress, com o aviso de projeto nao oficial · imagery: none, o mapa e os dados reais · signature: o trem que leva o boleto, se divide na Liquidacao e conta o valor em cada terminal
+ * axes: light/grotesk-sans/chromatic-other · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V5 · weakest: E, a demo herdada guarda a propria grade; ganhou a linha de estacoes e os tokens do mapa */
+/* Hallmark · dropped .pg-fita, "1.1.1" · a fita repetia as versoes do quadro, que continua na pagina como linhas de estacoes */
+/* Hallmark · waive 77 · 1 thin section: "Escolha a sua posição." (44% wide) · os ramais sao curtos de proposito: saem do eixo e terminam no link, quatro linhas com massa de trilho */
+/* Hallmark · waive 44c · hero ends at 632px of a 900px screen · o mapa termina ali de proposito: a linha verde continua como eixo e a estacao do boleto entra na mesma tela */
+
+.pg {
+  --pg-largura: 1200px;
+  --pg-margem: clamp(16px, 4vw, 48px);
+  --pg-respiro: clamp(48px, 6vw, 88px);
+  /* O eixo: onde a linha verde passa, medido da borda do conteudo. Bate com
+   * o x da linha verde no desenho do mapa (mapa.ts): 28/400 do compacto,
+   * que tem no maximo 560px, e 48/1200 do largo. */
+  --eixo: min(7cqw, 39.2px);
+  --traco: min(2.5cqw, 14px);
+  --vao: 32px;
+  --parada: 24px;
+}
+@media (min-width: 1024px) {
+  .pg {
+    --eixo: 4cqw;
+    --traco: 1cqw;
+    --vao: 64px;
+    --parada: 28px;
+  }
+}
+
+.pg .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pg .num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.pg-wrap {
+  width: 100%;
+  max-width: var(--pg-largura);
+  margin-inline: auto;
+  padding-inline: var(--pg-margem);
+  container-type: inline-size;
+}
+
+:where(.pg) :is(h1, h2) {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+  border: 0;
+  padding: 0;
+}
+
+:where(.pg) h2 {
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  line-height: 1.08;
+}
+
+:where(.pg) p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+:where(.pg) code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.pg a:not(.pg-link) {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+.pg a:not(.pg-link):hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- Hero: o mapa ---------- */
+
+.pg-hero {
+  padding-top: 16px;
+}
+
+.pg-mapa {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+
+.pg-mapa-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.pg-mapa-compacto {
+  order: 3;
+  max-width: 560px;
+}
+.pg-mapa-largo {
+  display: none;
+}
+
+.pg-cartucho {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 0 32px;
+}
+.pg-cartucho h1 {
+  font-size: clamp(2.3rem, 9cqw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.pg-lide {
+  font-size: clamp(1.05rem, 2.6cqw, 1.2rem);
+  color: var(--color-ink-2);
+  max-width: 40ch;
+}
+
+.pg-mapa-controles {
+  order: 4;
+  padding-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-bottom: 16px;
+}
+
+@media (min-width: 1024px) {
+  .pg-mapa {
+    display: block;
+  }
+  .pg-mapa-largo {
+    display: block;
+  }
+  .pg-mapa-compacto {
+    display: none;
+  }
+  /* O cartucho fica sobre o mapa, na regiao livre que mapa.ts reserva
+   * (x 260, y 16, 580 de largura e 344 de altura, no viewBox 1200x600). */
+  .pg-cartucho {
+    position: absolute;
+    left: calc(260 / 1200 * 100%);
+    top: calc(16 / 600 * 100%);
+    width: calc(580 / 1200 * 100%);
+    max-height: calc(344 / 600 * 100%);
+    gap: 1.2cqw;
+    padding: 2cqw 2.4cqw;
+    background: var(--color-estacao);
+    border: 2px solid var(--color-ink);
+    border-radius: 8px;
+  }
+  .pg-cartucho h1 {
+    font-size: 3.6cqw;
+  }
+  .pg-acoes {
+    flex-wrap: nowrap;
+    gap: 2cqw;
+  }
+  .pg-lide {
+    font-size: max(1rem, 1.5cqw);
+  }
+  .pg-mapa-controles {
+    position: absolute;
+    right: 0;
+    bottom: calc(24 / 600 * 100%);
+    justify-content: flex-end;
+    max-width: 36cqw;
+    padding: 0;
+  }
+}
+
+/* Trilhos, estacoes e pilulas do mapa. Unidades do viewBox. */
+.pg-mapa-svg .trilho,
+.pg-mapa-svg .cheio {
+  fill: none;
+  stroke-width: calc(var(--traco) * 1px);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pg-mapa-svg .cheio {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.pg-mapa-svg .tronco {
+  stroke: var(--linha-pagamento);
+}
+.pg-mapa-svg .cbs {
+  stroke: var(--linha-cbs);
+}
+.pg-mapa-svg .ibs {
+  stroke: var(--linha-ibs);
+}
+.pg-mapa-svg .voce {
+  stroke: var(--linha-voce);
+}
+/* Durante a viagem, os trilhos ficam apagados e se enchem atras do trem. */
+.pg-mapa.viajando .trilho {
+  stroke: color-mix(in oklab, var(--color-rule) 80%, var(--color-paper));
+}
+
+.pg-mapa-svg .estacao circle,
+.pg-mapa-svg .baldeacao rect {
+  fill: var(--color-estacao);
+  stroke: var(--color-ink);
+  stroke-width: 4.5;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pg-mapa-compacto .estacao circle,
+.pg-mapa-compacto .baldeacao rect {
+  stroke-width: 3.5;
+}
+.pg-mapa-svg .estacao text {
+  font: 700 15px/1 var(--font-body);
+  fill: var(--color-ink-2);
+}
+.pg-mapa-svg .estacao text.forte {
+  font-weight: 800;
+  fill: var(--color-ink);
+}
+.pg-mapa-compacto .estacao text {
+  font-size: 13px;
+}
+.pg-mapa.viajando .estacao.passou circle,
+.pg-mapa.viajando .baldeacao.passou rect {
+  animation: pg-parada 520ms var(--ease-out);
+}
+@keyframes pg-parada {
+  35% {
+    transform: scale(1.35);
+    fill: var(--linha-cbs);
+  }
+}
+
+.pg-mapa-svg .pilula rect {
+  fill: var(--color-estacao);
+  stroke-width: 3;
+}
+.pg-mapa-svg .pilula.origem rect {
+  stroke: var(--linha-pagamento);
+}
+.pg-mapa-svg .pilula.cbs rect {
+  stroke: var(--linha-cbs);
+}
+.pg-mapa-svg .pilula.ibs rect {
+  stroke: var(--linha-ibs);
+}
+.pg-mapa-svg .pilula.voce rect {
+  stroke: var(--linha-voce);
+  stroke-width: 4;
+}
+.pg-mapa-svg .pilula text {
+  stroke: none;
+}
+.pg-mapa-svg .pilula .nome {
+  font: 700 12px/1 var(--font-body);
+  fill: var(--color-muted);
+}
+.pg-mapa-svg .pilula .valor {
+  font: 800 18px/1 var(--font-display);
+  fill: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+.pg-mapa-svg .pilula.voce .valor {
+  font-size: 22px;
+}
+.pg-mapa-svg .pilula .destino {
+  font: 800 15px/1 var(--font-display);
+  fill: var(--color-ink);
+}
+.pg-mapa-compacto .pilula .destino {
+  font-size: 13px;
+}
+.pg-mapa-svg .pilula.aguardando {
+  opacity: 0.45;
+}
+.pg-mapa-svg .pilula.cbs {
+  --cor-chegada: var(--linha-cbs);
+}
+.pg-mapa-svg .pilula.ibs {
+  --cor-chegada: var(--linha-ibs);
+}
+.pg-mapa-svg .pilula.voce {
+  --cor-chegada: var(--linha-voce);
+}
+.pg-mapa-svg .pilula.chegou rect {
+  animation: pg-encosta 900ms var(--ease-out);
+}
+@keyframes pg-encosta {
+  from {
+    fill: color-mix(in oklab, var(--cor-chegada) 40%, var(--color-estacao));
+  }
+}
+
+/* Trens: so aparecem pelo script, na viagem, e levam o valor numa etiqueta. */
+.pg-mapa-svg .trem .etiqueta rect {
+  fill: var(--color-ink);
+}
+.pg-mapa-svg .trem .etiqueta text {
+  fill: var(--color-estacao);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+/* O valor saiu da origem: a pilula fica apagada enquanto o trem viaja. */
+.pg-mapa-svg .pilula.origem .valor {
+  transition: opacity var(--dur-short) ease-out;
+}
+.pg-mapa.viajando .pg-mapa-svg .pilula.origem .valor {
+  opacity: 0.35;
+}
+.pg-mapa-svg .trem {
+  opacity: 0;
+}
+.pg-mapa-svg .trem .corpo,
+.pg-mapa-svg .vagao rect {
+  stroke: var(--color-estacao);
+  stroke-width: 2.5;
+}
+.pg-mapa-svg .trem.tronco .corpo {
+  fill: var(--linha-pagamento);
+}
+.pg-mapa-svg .trem.cbs .corpo {
+  fill: var(--linha-cbs);
+}
+.pg-mapa-svg .trem.ibs .corpo {
+  fill: var(--linha-ibs);
+}
+.pg-mapa-svg .trem.voce .corpo {
+  fill: var(--linha-voce);
+}
+.pg-mapa-svg .vagao rect {
+  fill: color-mix(in oklab, var(--linha-pagamento) 85%, var(--color-ink));
+}
+.pg-mapa-svg .vagao.cbs rect {
+  fill: color-mix(in oklab, var(--linha-cbs) 70%, var(--color-ink));
+}
+.pg-mapa-svg .vagao.ibs rect {
+  fill: color-mix(in oklab, var(--linha-ibs) 75%, var(--color-ink));
+}
+.pg-mapa-svg .vagao.voce rect {
+  fill: color-mix(in oklab, var(--linha-voce) 75%, var(--color-ink));
+}
+
+/* Comando, botoes e links do hero. */
+.pg-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.pg-comando {
+  display: inline-flex;
+  align-items: stretch;
+  min-height: 52px;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--color-paper);
+}
+.pg-comando code {
+  display: flex;
+  align-items: center;
+  padding: 0 16px 0 20px;
+  font-size: 0.98rem;
+  color: var(--color-ink);
+  background: none;
+  white-space: nowrap;
+}
+.pg-copiar {
+  padding: 0 20px;
+  border: 0;
+  background: var(--linha-pagamento);
+  color: var(--color-estacao);
+  font: 700 0.95rem/1 var(--font-body);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-micro) ease-out,
+    transform var(--dur-micro) ease-out;
+}
+.pg-copiar:hover {
+  background: var(--color-ink);
+}
+.pg-copiar:active {
+  transform: scale(0.97);
+}
+.pg-copiar[data-estado="copiado"] {
+  background: var(--linha-voce-texto);
+  color: var(--color-estacao);
+}
+.pg-copiar:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--color-estacao);
+}
+
+.pg-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--linha-voce);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.3em;
+  white-space: nowrap;
+  transition: text-decoration-color var(--dur-micro) ease-out;
+}
+.pg-link:hover {
+  text-decoration-color: var(--color-ink);
+}
+.pg-link:active {
+  color: var(--color-ink-2);
+}
+
+.pg-botao-mapa {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-estacao);
+  color: var(--color-ink);
+  font: 700 0.92rem/1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-micro) ease-out,
+    transform var(--dur-micro) ease-out;
+}
+.pg-botao-mapa:hover {
+  background: var(--color-paper-3);
+}
+.pg-botao-mapa:active {
+  transform: scale(0.97);
+}
+.pg-botao-mapa.discreto {
+  border-color: var(--color-rule);
+  color: var(--color-ink-2);
+}
+/* Pausado: o botao fica afundado (preenchido), o rotulo nao muda. */
+.pg-botao-mapa[aria-pressed="true"] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-estacao);
+}
+.pg-placar {
+  font-size: 0.88rem;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- O eixo: a linha verde desce a pagina ---------- */
+
+.pg-linha {
+  position: relative;
+}
+.pg-trilho-caixa {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pg-trilho {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--pg-margem) + var(--eixo) - var(--traco) / 2);
+  width: var(--traco);
+  background: var(--linha-voce);
+}
+/* O trem guia anda pelo eixo junto com a rolagem. */
+.pg-trem-guia {
+  position: sticky;
+  top: 55vh;
+  display: block;
+  width: calc(var(--traco) * 1.6);
+  height: calc(var(--traco) * 3.4);
+  margin-left: calc(var(--traco) * -0.3);
+  border-radius: 999px;
+  background: var(--linha-voce);
+  border: 3px solid var(--color-ink);
+}
+
+.pg-secao {
+  padding-block: var(--pg-respiro);
+}
+.pg-linha > .pg-secao:first-of-type {
+  padding-top: calc(var(--pg-respiro) * 0.75);
+}
+
+.pg-corpo {
+  padding-left: calc(var(--eixo) + var(--vao));
+}
+
+/* Cada titulo de secao e uma estacao no eixo. */
+.pg-estacao {
+  position: relative;
+}
+.pg-estacao::before,
+.pg-estacao::after {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--vao) - var(--parada) / 2);
+  top: calc(0.54em - var(--parada) / 2);
+  width: var(--parada);
+  height: var(--parada);
+  box-sizing: border-box;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.pg-estacao::before {
+  background: var(--color-estacao);
+  border: calc(var(--parada) * 0.2) solid var(--color-ink);
+}
+.pg-estacao::after {
+  border: 3px solid var(--linha-voce);
+  opacity: 0;
+}
+/* Com o script, a estacao espera apagada e acende quando a secao chega. */
+.pg.estacoes-armadas .pg-estacao:not(.chegou)::before {
+  border-color: var(--color-rule);
+}
+.pg.estacoes-armadas .pg-estacao.chegou::before {
+  animation: pg-acende 480ms var(--ease-out);
+}
+.pg.estacoes-armadas .pg-estacao.chegou::after {
+  animation: pg-onda 900ms var(--ease-out);
+}
+@keyframes pg-acende {
+  40% {
+    transform: scale(1.3);
+    background: var(--linha-cbs);
+  }
+}
+@keyframes pg-onda {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+/* O fim da linha: um trecho do eixo ate o terminal, que e uma barra. */
+.pg-fim > .pg-wrap {
+  position: relative;
+}
+.pg-fim > .pg-wrap::before {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--pg-respiro));
+  height: calc(var(--pg-respiro) + 0.9em);
+  left: calc(var(--pg-margem) + var(--eixo) - var(--traco) / 2);
+  width: var(--traco);
+  background: var(--linha-voce);
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+}
+.pg-fim .pg-estacao::before {
+  border-radius: 999px;
+  width: calc(var(--parada) * 1.8);
+  left: calc(-1 * var(--vao) - var(--parada) * 0.9);
+}
+
+.pg-sub {
+  margin-top: 12px;
+  color: var(--color-muted);
+}
+
+/* ---------- Boleto liquidado ---------- */
+
+.pg-liq {
+  display: grid;
+  gap: 40px;
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .pg-liq {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 64px;
+  }
+}
+.pg-liq-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.pg-liq-texto > p {
+  max-width: 46ch;
+  color: var(--color-ink-2);
+}
+.pg-rotulo {
+  margin-top: 8px;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.pg-campo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 320px;
+  min-height: 56px;
+  padding: 0 20px;
+  border: 2px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-estacao);
+  font: 800 1.35rem/1 var(--font-display);
+  transition: border-color var(--dur-micro) ease-out;
+}
+.pg-campo:focus-within {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.pg-campo:hover {
+  border-color: var(--color-ink-2);
+}
+.pg-campo span {
+  color: var(--color-muted);
+}
+.pg-campo input {
+  height: 52px;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+.pg-campo.invalido {
+  border-color: var(--color-error);
+}
+.pg-erro {
+  min-height: 1.4em;
+  color: var(--color-error);
+  font-size: 0.92rem;
+}
+
+/* O bilhete: o recibo da liquidacao. */
+.pg-bilhete {
+  padding: 24px 28px;
+  background: var(--color-estacao);
+  border: 2px solid var(--color-ink);
+  border-radius: 16px;
+}
+.pg-nota-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+  display: table;
+}
+.pg-nota-tabela tr {
+  border: 0;
+  border-bottom: 1px solid var(--color-rule);
+  background: none;
+  transition: background-color var(--dur-short) ease-out;
+}
+.pg-nota-tabela th,
+.pg-nota-tabela td {
+  border: 0;
+  padding: 16px 0;
+  background: none;
+  font-size: 1rem;
+}
+.pg-nota-tabela th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--color-ink-2);
+}
+.pg-nota-tabela td {
+  font: 800 1.2rem/1 var(--font-display);
+  color: var(--color-ink);
+}
+.pg-nota-tabela .pg-liquido {
+  border-bottom: 0;
+}
+.pg-nota-tabela .pg-liquido th {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.pg-nota-tabela .pg-liquido td {
+  font-size: 1.7rem;
+}
+.pg-nota-tabela tr.contando td {
+  color: var(--linha-voce-texto);
+}
+.pg-cor {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 12px;
+  vertical-align: -1px;
+  border-radius: 50%;
+  border: 3px solid var(--color-estacao);
+  box-shadow: 0 0 0 2px var(--color-ink);
+  transition: transform var(--dur-short) var(--ease-out);
+}
+.pg-cor.pagamento,
+.pg-cor.contrato {
+  background: var(--linha-pagamento);
+}
+.pg-cor.cbs {
+  background: var(--linha-cbs);
+}
+.pg-cor.ibs {
+  background: var(--linha-ibs);
+}
+.pg-cor.voce,
+.pg-cor.pacotes {
+  background: var(--linha-voce);
+}
+tr.contando .pg-cor {
+  transform: scale(1.4);
+}
+
+.pg-barra {
+  display: flex;
+  gap: 4px;
+  height: 12px;
+  margin: 16px 0;
+}
+.pg-barra span {
+  min-width: 12px;
+  border-radius: 999px;
+  transition: background-color var(--dur-short) ease-out;
+}
+.pg-barra .voce {
+  background: var(--linha-voce);
+}
+.pg-barra .cbs {
+  background: var(--linha-cbs);
+}
+.pg-barra .ibs {
+  background: var(--linha-ibs);
+}
+.pg-barra .apagada {
+  background: var(--color-rule);
+}
+.pg-fonte {
+  font-size: 0.88rem;
+  color: var(--color-muted);
+}
+
+/* ---------- Versoes: cada artefato e um trecho de linha ---------- */
+
+.pg-versoes {
+  margin: 32px 0 0;
+}
+.pg-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+  display: table;
+}
+.pg-tabela tr {
+  border: 0;
+  border-bottom: 1px solid var(--color-rule);
+  background: none;
+  transition: background-color var(--dur-micro) ease-out;
+}
+.pg-tabela tbody tr:hover {
+  background: color-mix(in oklab, var(--color-paper-3) 60%, transparent);
+}
+.pg-tabela th,
+.pg-tabela td {
+  border: 0;
+  padding: 16px 12px;
+  background: none;
+  vertical-align: middle;
+}
+.pg-tabela thead th {
+  padding-block: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-muted);
+  text-align: left;
+}
+.pg-tabela thead th.num {
+  text-align: right;
+}
+.pg-ativo {
+  display: block;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.pg-emissor {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: var(--color-muted);
+}
+tr.base .pg-emissor {
+  color: var(--linha-voce-texto);
+  font-weight: 700;
+}
+.pg-data {
+  color: var(--color-ink-2);
+  white-space: nowrap;
+}
+
+/* O trecho: a parada anterior, a linha e a parada atual. O nome da versao
+ * fica abaixo da parada, como num mapa de linha, e a linha passa livre. */
+.pg-tabela {
+  --pad: 12px;
+}
+.pg-tabela tbody th {
+  text-align: left;
+}
+.pg-de,
+.pg-ate {
+  position: relative;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.pg-tabela .pg-de {
+  padding-left: 0;
+}
+.pg-parada {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.pg-parada::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--color-estacao);
+  border: 4px solid var(--color-ink);
+}
+.pg-de .pg-parada {
+  color: var(--color-muted);
+}
+.pg-de .pg-parada::before {
+  border-color: var(--color-muted);
+}
+.pg-ate .pg-parada {
+  font: 800 1.15rem/1 var(--font-display);
+  color: var(--color-ink);
+}
+tr.nova .pg-ate .pg-parada::before,
+.pg-marca.nova {
+  box-shadow:
+    0 0 0 3px var(--color-estacao),
+    0 0 0 6px var(--linha-voce);
+}
+/* A linha sai da parada anterior e atravessa a borda das celulas ate a atual. */
+.pg-de::after,
+.pg-ate::before {
+  content: "";
+  position: absolute;
+  top: calc(16px + 6px);
+  height: 6px;
+  background: var(--linha-pagamento);
+  transform-origin: left center;
+}
+.pg-de::after {
+  left: 16px;
+  right: 0;
+}
+.pg-ate::before {
+  left: 0;
+  width: calc(var(--pad) + 2px);
+}
+
+.pg-legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 16px;
+  font-size: 0.88rem;
+  color: var(--color-muted);
+}
+.pg-legenda span {
+  display: inline-flex;
+  align-items: center;
+}
+.pg-marca {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 12px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--color-estacao);
+  border: 3px solid var(--color-ink);
+}
+
+@media (max-width: 720px) {
+  .pg-tabela thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .pg-tabela th,
+  .pg-tabela td {
+    padding: 16px 8px 12px 0;
+  }
+  .pg-tabela {
+    --pad: 8px;
+  }
+  .pg-tabela tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    padding-block: 8px;
+  }
+  .pg-tabela tbody th {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+  }
+}
+
+/* ---------- Posicao: as baldeacoes ---------- */
+
+.pg-ramais {
+  list-style: none;
+  margin: 32px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 32px;
+}
+.pg-ramal {
+  margin: 0;
+}
+.pg-ramal-nome {
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+/* Cada papel e um ramal: sai do eixo verde, passa pelo comando e termina no link. */
+.pg-ramal-via {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  width: fit-content;
+  max-width: 100%;
+}
+.pg-ramal-via::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: calc(-1 * var(--vao));
+  right: 8px;
+  height: var(--traco);
+  transform: translateY(-50%);
+  background: var(--linha-voce);
+}
+.pg-ramal-via > * {
+  position: relative;
+  z-index: 1;
+}
+.pg-ramal-cmd,
+.pg-ramal-nada {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  border: 2px solid var(--color-ink);
+  background: var(--color-estacao);
+  white-space: nowrap;
+}
+.pg-ramal-cmd {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  color: var(--color-ink);
+}
+.pg-ramal-nada {
+  border-color: var(--color-rule);
+  color: var(--color-muted);
+}
+.pg-ramal-fim {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 3px solid var(--color-ink);
+  background: var(--color-estacao);
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color var(--dur-micro) ease-out;
+}
+.pg-ramal-fim:hover {
+  background: var(--color-paper-3);
+}
+.pg-ramal-fim:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+@media (max-width: 640px) {
+  .pg-ramal-via {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  /* No celular o ramal so encosta no primeiro item; os outros descem embaixo. */
+  .pg-ramal-via::before {
+    top: 22px;
+    right: auto;
+    width: var(--vao);
+  }
+  .pg-ramal-cmd {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* O grafico corre numa faixa de papel mais escuro, para dar ritmo a pagina. */
+.pg-faixa {
+  background: var(--color-paper-2);
+}
+
+/* A demo ja esta dentro da secao: sem a caixa de fora. */
+.pg #simulador .demo {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding-inline: 0;
+}
+
+/* Bilhete esperando a tela: valores certos, apagados, contam ao chegar. */
+.pg[data-js] .pg-bilhete.armada .num {
+  opacity: 0.45;
+}
+@media (max-width: 480px) {
+  .pg-nota-tabela,
+  .pg-nota-tabela tbody {
+    display: block;
+  }
+  .pg-nota-tabela tr {
+    display: grid;
+    gap: 4px;
+    padding-block: 12px;
+  }
+  .pg-nota-tabela th,
+  .pg-nota-tabela td {
+    padding: 0;
+  }
+  .pg-nota-tabela td.num {
+    text-align: left;
+  }
+}
+
+/* ---------- Grafico ---------- */
+
+.pg-graf {
+  margin: 32px 0 0;
+}
+.pg-graf-rolagem {
+  overflow-x: auto;
+  border-radius: 8px;
+}
+.pg-graf-rolagem svg {
+  display: block;
+  min-width: 720px;
+  width: 100%;
+  height: auto;
+}
+.pg-graf .grade line {
+  stroke: var(--color-rule);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+}
+.pg-graf text {
+  font: 700 13px var(--font-body);
+  fill: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+.pg-graf .eixo-y text {
+  font-weight: 800;
+  fill: var(--color-ink-2);
+}
+.pg-graf .serie {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.pg-graf .serie.contrato {
+  stroke: var(--linha-pagamento);
+}
+.pg-graf .serie.pacotes {
+  stroke: var(--linha-voce);
+}
+.pg-graf .paradas circle {
+  fill: var(--color-estacao);
+  stroke-width: 4;
+}
+.pg-graf .paradas .contrato {
+  stroke: var(--linha-pagamento);
+}
+.pg-graf .paradas .pacotes {
+  stroke: var(--linha-voce-texto);
+}
+.pg-graf .atraso line {
+  stroke: var(--color-ink-2);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+.pg-graf .atraso text {
+  fill: var(--color-ink);
+  font-weight: 800;
+}
+
+/* ---------- Fim da linha ---------- */
+
+.pg-manif {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.pg-manif-colunas {
+  display: grid;
+  gap: 24px;
+}
+@media (min-width: 960px) {
+  .pg-manif-colunas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px;
+  }
+}
+.pg-manif-colunas p {
+  max-width: 52ch;
+  color: var(--color-ink-2);
+}
+.pg-fecho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.pg-fecho code {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: 8px;
+  background: var(--linha-pagamento);
+  color: var(--color-estacao);
+  font-size: 0.98rem;
+}
+
+/* ---------- Movimento (mapa.ts, movimento.ts) ---------- */
+
+/* Versoes: os trechos se desenham em cascata e a parada atual encosta. */
+.pg[data-js] .pg-versoes.armado .pg-de::after,
+.pg[data-js] .pg-versoes.armado .pg-ate::before {
+  transform: scaleX(0);
+}
+.pg[data-js] .pg-versoes.armado .pg-ate .pg-parada::before {
+  transform: scale(0.3);
+}
+.pg-versoes.vivo .pg-de::after {
+  transition: transform 420ms var(--ease-trem) calc(var(--i) * 90ms);
+}
+.pg-versoes.vivo .pg-ate::before {
+  transition: transform 160ms linear calc(var(--i) * 90ms + 320ms);
+}
+.pg-versoes.vivo .pg-ate .pg-parada::before {
+  transition: transform 420ms var(--ease-out) calc(var(--i) * 90ms + 420ms);
+}
+.pg-versoes.vivo tr.nova .pg-ate .pg-parada::before {
+  animation: pg-nova 1100ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 90ms + 560ms);
+}
+@keyframes pg-nova {
+  from {
+    box-shadow:
+      0 0 0 3px var(--color-estacao),
+      0 0 0 16px color-mix(in oklab, var(--linha-voce) 0%, transparent);
+  }
+  40% {
+    box-shadow:
+      0 0 0 3px var(--color-estacao),
+      0 0 0 10px color-mix(in oklab, var(--linha-voce) 60%, transparent);
+  }
+}
+
+/* Grafico: o contrato se desenha, os pacotes vem atras, as paradas encostam. */
+.pg-graf .paradas circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.pg[data-js] .pg-graf.armado .paradas circle {
+  transform: scale(0.3);
+}
+.pg[data-js] .pg-graf.armado .atraso {
+  opacity: 0.25;
+}
+.pg-graf.vivo .paradas circle {
+  transition: transform 320ms var(--ease-out) calc(200ms + var(--i) * 420ms);
+}
+.pg-graf.vivo .paradas .pacotes {
+  transition-delay: calc(800ms + var(--i) * 420ms);
+}
+.pg-graf.vivo .atraso {
+  transition: opacity 400ms ease-out 1600ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-trem-guia {
+    display: none;
+  }
+  .pg-versoes .pg-de::after,
+  .pg-versoes .pg-ate::before,
+  .pg-versoes .pg-ate .pg-parada::before,
+  .pg-graf .paradas circle {
+    transform: none;
+  }
+  .pg-graf .atraso,
+  .pg-bilhete.armada .num {
+    opacity: 1;
+  }
+}

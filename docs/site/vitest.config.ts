@@ -8,6 +8,6 @@ import { fileURLToPath } from "node:url";
 export default defineConfig({
   test: {
     root: fileURLToPath(new URL(".", import.meta.url)),
-    include: [".vitepress/theme/demo/**/*.test.ts"],
+    include: [".vitepress/theme/**/*.test.ts"],
   },
 });

@@ -2,7 +2,14 @@ name: site
 on:
   push:
     branches: [main]
-    paths: ["docs/site/**", "packages/*/README.md", ".github/workflows/site.yml"]
+    paths:
+      - "docs/site/**"
+      - "packages/*/README.md"
+      - "packages/client/src/**"
+      - "scripts/site-sync-readmes.mjs"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/site.yml"
   workflow_dispatch:
 permissions:
   contents: read

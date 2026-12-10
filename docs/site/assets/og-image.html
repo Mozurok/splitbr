@@ -1,0 +1,61 @@
+<!doctype html>
+<!--
+  Fonte da imagem de compartilhamento (public/og-image.png), tema "linha".
+  Regerar, da raiz do repositorio:
+    impeccable shot docs/site/assets/og-image.html --viewport 1200x630 --out <pasta>
+  e copiar o PNG para docs/site/public/og-image.png. Cores copiadas dos tokens
+  OKLCH de custom.css (paper, ink, ink-2, rule, linha-*).
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Overpass Variable"; font-weight: 100 900; src: url("../../../node_modules/@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Overpass Mono Variable"; font-weight: 300 700; src: url("../../../node_modules/@fontsource-variable/overpass-mono/files/overpass-mono-latin-wght-normal.woff2") format("woff2"); }
+  :root {
+    --paper: oklch(97.6% 0.004 240); --ink: oklch(24% 0.022 255); --ink-2: oklch(38% 0.02 255); --rule: oklch(86% 0.011 240);
+    --pagamento: oklch(38% 0.018 255); --cbs: oklch(81% 0.115 86); --ibs: oklch(56% 0.105 252); --voce: oklch(57% 0.105 155);
+  }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Overpass Variable", sans-serif; }
+  main { position: relative; box-sizing: border-box; height: 100%; padding: 64px 80px; display: flex; flex-direction: column; justify-content: space-between; }
+  .marca { display: flex; align-items: center; gap: 16px; font-weight: 800; font-size: 34px; }
+  .marca svg { width: 52px; height: 52px; }
+  h1 { margin: 0; font-weight: 800; font-size: 64px; line-height: 1.04; letter-spacing: -0.01em; max-width: 13ch; }
+  p { margin: 20px 0 0; font-size: 26px; color: var(--ink-2); max-width: 26ch; }
+  .base { display: flex; align-items: center; gap: 32px; }
+  code { font-family: "Overpass Mono Variable", monospace; font-size: 28px; color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 12px 28px; }
+  .url { font-size: 24px; color: var(--ink-2); }
+  .mapa { position: absolute; inset: 0; width: 1200px; height: 630px; }
+  .mapa path { fill: none; stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
+  .mapa .estacao { fill: var(--paper); stroke: var(--ink); stroke-width: 6; }
+</style>
+</head>
+<body>
+<svg class="mapa" viewBox="0 0 1200 630" aria-hidden="true">
+  <path d="M900,-20 V330" stroke="var(--pagamento)"/>
+  <path d="M900,320 H990 L1110,200 H1220" stroke="var(--cbs)"/>
+  <path d="M900,344 H1030 L1110,264 H1220" stroke="var(--ibs)"/>
+  <path d="M900,332 V650" stroke="var(--voce)"/>
+  <circle class="estacao" cx="900" cy="110" r="16"/>
+  <circle class="estacao" cx="900" cy="210" r="16"/>
+  <rect class="estacao" x="874" y="294" width="52" height="76" rx="26"/>
+  <circle class="estacao" cx="1150" cy="200" r="16"/>
+  <circle class="estacao" cx="1150" cy="264" r="16"/>
+  <circle class="estacao" cx="900" cy="520" r="16"/>
+</svg>
+<main>
+  <div class="marca">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="oklch(24% 0.022 255)"/><g fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 6 V15" stroke="oklch(97.6% 0.004 240)"/><path d="M16 15 L9.5 25" stroke="oklch(81% 0.115 86)"/><path d="M16 15 L22.5 25" stroke="oklch(57% 0.105 155)"/></g></svg>
+    splitbr
+  </div>
+  <div>
+    <h1>Split Payment do Brasil, aberto e testável.</h1>
+    <p>Client tipado e mock local do contrato oficial da Plataforma.</p>
+  </div>
+  <div class="base">
+    <code>npx @splitbr/mock</code>
+    <span class="url">mozurok.github.io/splitbr</span>
+  </div>
+</main>
+</body>
+</html>

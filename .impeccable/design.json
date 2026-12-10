@@ -1,0 +1,845 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T02:35:38Z",
+  "title": "Design System: splitbr",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Cool Map Paper",
+        "canonical": "oklch(97.6% 0.004 240)",
+        "tonalRamp": [
+          "oklch(15% 0.002 240)",
+          "oklch(25% 0.003 240)",
+          "oklch(35% 0.004 240)",
+          "oklch(45% 0.004 240)",
+          "oklch(55% 0.004 240)",
+          "oklch(65% 0.004 240)",
+          "oklch(80% 0.002 240)",
+          "oklch(95% 0.001 240)"
+        ]
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Sidebar Paper",
+        "canonical": "oklch(95% 0.006 240)",
+        "tonalRamp": [
+          "oklch(15% 0.003 240)",
+          "oklch(25% 0.005 240)",
+          "oklch(35% 0.005 240)",
+          "oklch(45% 0.006 240)",
+          "oklch(55% 0.006 240)",
+          "oklch(65% 0.005 240)",
+          "oklch(80% 0.004 240)",
+          "oklch(95% 0.002 240)"
+        ]
+      },
+      "paper-3": {
+        "role": "neutral",
+        "displayName": "Shaded Paper",
+        "canonical": "oklch(91.5% 0.009 240)",
+        "tonalRamp": [
+          "oklch(15% 0.004 240)",
+          "oklch(25% 0.007 240)",
+          "oklch(35% 0.008 240)",
+          "oklch(45% 0.009 240)",
+          "oklch(55% 0.009 240)",
+          "oklch(65% 0.008 240)",
+          "oklch(80% 0.005 240)",
+          "oklch(95% 0.002 240)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Graphite Ink",
+        "canonical": "oklch(24% 0.022 255)",
+        "tonalRamp": [
+          "oklch(15% 0.011 255)",
+          "oklch(25% 0.017 255)",
+          "oklch(35% 0.02 255)",
+          "oklch(45% 0.022 255)",
+          "oklch(55% 0.022 255)",
+          "oklch(65% 0.02 255)",
+          "oklch(80% 0.013 255)",
+          "oklch(95% 0.005 255)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Soft Graphite",
+        "canonical": "oklch(38% 0.02 255)",
+        "tonalRamp": [
+          "oklch(15% 0.01 255)",
+          "oklch(25% 0.015 255)",
+          "oklch(35% 0.018 255)",
+          "oklch(45% 0.02 255)",
+          "oklch(55% 0.02 255)",
+          "oklch(65% 0.018 255)",
+          "oklch(80% 0.012 255)",
+          "oklch(95% 0.005 255)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Signage Grey",
+        "canonical": "oklch(47% 0.02 255)",
+        "tonalRamp": [
+          "oklch(15% 0.01 255)",
+          "oklch(25% 0.015 255)",
+          "oklch(35% 0.018 255)",
+          "oklch(45% 0.02 255)",
+          "oklch(55% 0.02 255)",
+          "oklch(65% 0.018 255)",
+          "oklch(80% 0.012 255)",
+          "oklch(95% 0.005 255)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Map Rule",
+        "canonical": "oklch(86% 0.011 240)",
+        "tonalRamp": [
+          "oklch(15% 0.005 240)",
+          "oklch(25% 0.008 240)",
+          "oklch(35% 0.01 240)",
+          "oklch(45% 0.011 240)",
+          "oklch(55% 0.011 240)",
+          "oklch(65% 0.01 240)",
+          "oklch(80% 0.007 240)",
+          "oklch(95% 0.003 240)"
+        ]
+      },
+      "estacao": {
+        "role": "neutral",
+        "displayName": "Station White",
+        "canonical": "oklch(99.4% 0.002 240)",
+        "tonalRamp": [
+          "oklch(15% 0.001 240)",
+          "oklch(25% 0.002 240)",
+          "oklch(35% 0.002 240)",
+          "oklch(45% 0.002 240)",
+          "oklch(55% 0.002 240)",
+          "oklch(65% 0.002 240)",
+          "oklch(80% 0.001 240)",
+          "oklch(95% 0.001 240)"
+        ]
+      },
+      "linha-pagamento": {
+        "role": "primary",
+        "displayName": "Payment Graphite",
+        "canonical": "oklch(38% 0.018 255)",
+        "tonalRamp": [
+          "oklch(15% 0.009 255)",
+          "oklch(25% 0.013 255)",
+          "oklch(35% 0.016 255)",
+          "oklch(45% 0.018 255)",
+          "oklch(55% 0.018 255)",
+          "oklch(65% 0.016 255)",
+          "oklch(80% 0.011 255)",
+          "oklch(95% 0.004 255)"
+        ]
+      },
+      "linha-cbs": {
+        "role": "secondary",
+        "displayName": "Muted Union Yellow",
+        "canonical": "oklch(81% 0.115 86)",
+        "tonalRamp": [
+          "oklch(15% 0.058 86)",
+          "oklch(25% 0.086 86)",
+          "oklch(35% 0.104 86)",
+          "oklch(45% 0.115 86)",
+          "oklch(55% 0.115 86)",
+          "oklch(65% 0.104 86)",
+          "oklch(80% 0.069 86)",
+          "oklch(95% 0.029 86)"
+        ]
+      },
+      "linha-ibs": {
+        "role": "secondary",
+        "displayName": "Muted State Blue",
+        "canonical": "oklch(56% 0.105 252)",
+        "tonalRamp": [
+          "oklch(15% 0.052 252)",
+          "oklch(25% 0.079 252)",
+          "oklch(35% 0.095 252)",
+          "oklch(45% 0.105 252)",
+          "oklch(55% 0.105 252)",
+          "oklch(65% 0.095 252)",
+          "oklch(80% 0.063 252)",
+          "oklch(95% 0.026 252)"
+        ]
+      },
+      "linha-voce": {
+        "role": "primary",
+        "displayName": "Muted Flag Green",
+        "canonical": "oklch(57% 0.105 155)",
+        "tonalRamp": [
+          "oklch(15% 0.052 155)",
+          "oklch(25% 0.079 155)",
+          "oklch(35% 0.095 155)",
+          "oklch(45% 0.105 155)",
+          "oklch(55% 0.105 155)",
+          "oklch(65% 0.095 155)",
+          "oklch(80% 0.063 155)",
+          "oklch(95% 0.026 155)"
+        ]
+      },
+      "linha-cbs-texto": {
+        "role": "secondary",
+        "displayName": "Ochre Label",
+        "canonical": "oklch(42% 0.08 80)",
+        "tonalRamp": [
+          "oklch(15% 0.04 80)",
+          "oklch(25% 0.06 80)",
+          "oklch(35% 0.072 80)",
+          "oklch(45% 0.08 80)",
+          "oklch(55% 0.08 80)",
+          "oklch(65% 0.072 80)",
+          "oklch(80% 0.048 80)",
+          "oklch(95% 0.02 80)"
+        ]
+      },
+      "linha-ibs-texto": {
+        "role": "secondary",
+        "displayName": "Blue Label",
+        "canonical": "oklch(45% 0.11 252)",
+        "tonalRamp": [
+          "oklch(15% 0.055 252)",
+          "oklch(25% 0.083 252)",
+          "oklch(35% 0.099 252)",
+          "oklch(45% 0.11 252)",
+          "oklch(55% 0.11 252)",
+          "oklch(65% 0.099 252)",
+          "oklch(80% 0.066 252)",
+          "oklch(95% 0.028 252)"
+        ]
+      },
+      "linha-voce-texto": {
+        "role": "primary",
+        "displayName": "Green Label",
+        "canonical": "oklch(43% 0.09 155)",
+        "tonalRamp": [
+          "oklch(15% 0.045 155)",
+          "oklch(25% 0.068 155)",
+          "oklch(35% 0.081 155)",
+          "oklch(45% 0.09 155)",
+          "oklch(55% 0.09 155)",
+          "oklch(65% 0.081 155)",
+          "oklch(80% 0.054 155)",
+          "oklch(95% 0.022 155)"
+        ]
+      },
+      "error": {
+        "role": "tertiary",
+        "displayName": "Signal Red",
+        "canonical": "oklch(50% 0.17 27)",
+        "tonalRamp": [
+          "oklch(15% 0.085 27)",
+          "oklch(25% 0.128 27)",
+          "oklch(35% 0.153 27)",
+          "oklch(45% 0.17 27)",
+          "oklch(55% 0.17 27)",
+          "oklch(65% 0.153 27)",
+          "oklch(80% 0.102 27)",
+          "oklch(95% 0.043 27)"
+        ]
+      },
+      "link": {
+        "role": "tertiary",
+        "displayName": "Link Blue",
+        "canonical": "oklch(45% 0.12 252)",
+        "tonalRamp": [
+          "oklch(15% 0.06 252)",
+          "oklch(25% 0.09 252)",
+          "oklch(35% 0.108 252)",
+          "oklch(45% 0.12 252)",
+          "oklch(55% 0.12 252)",
+          "oklch(65% 0.108 252)",
+          "oklch(80% 0.072 252)",
+          "oklch(95% 0.03 252)"
+        ]
+      },
+      "focus": {
+        "role": "tertiary",
+        "displayName": "Focus Blue",
+        "canonical": "oklch(48% 0.14 252)",
+        "tonalRamp": [
+          "oklch(15% 0.07 252)",
+          "oklch(25% 0.105 252)",
+          "oklch(35% 0.126 252)",
+          "oklch(45% 0.14 252)",
+          "oklch(55% 0.14 252)",
+          "oklch(65% 0.126 252)",
+          "oklch(80% 0.084 252)",
+          "oklch(95% 0.035 252)"
+        ]
+      },
+      "escuro-paper": {
+        "role": "neutral",
+        "displayName": "Night Paper",
+        "canonical": "oklch(20.5% 0.02 255)",
+        "tonalRamp": [
+          "oklch(15% 0.01 255)",
+          "oklch(25% 0.015 255)",
+          "oklch(35% 0.018 255)",
+          "oklch(45% 0.02 255)",
+          "oklch(55% 0.02 255)",
+          "oklch(65% 0.018 255)",
+          "oklch(80% 0.012 255)",
+          "oklch(95% 0.005 255)"
+        ]
+      },
+      "escuro-paper-2": {
+        "role": "neutral",
+        "displayName": "Night Sidebar",
+        "canonical": "oklch(23.5% 0.022 255)",
+        "tonalRamp": [
+          "oklch(15% 0.011 255)",
+          "oklch(25% 0.017 255)",
+          "oklch(35% 0.02 255)",
+          "oklch(45% 0.022 255)",
+          "oklch(55% 0.022 255)",
+          "oklch(65% 0.02 255)",
+          "oklch(80% 0.013 255)",
+          "oklch(95% 0.005 255)"
+        ]
+      },
+      "escuro-paper-3": {
+        "role": "neutral",
+        "displayName": "Night Shade",
+        "canonical": "oklch(28% 0.024 255)",
+        "tonalRamp": [
+          "oklch(15% 0.012 255)",
+          "oklch(25% 0.018 255)",
+          "oklch(35% 0.022 255)",
+          "oklch(45% 0.024 255)",
+          "oklch(55% 0.024 255)",
+          "oklch(65% 0.022 255)",
+          "oklch(80% 0.014 255)",
+          "oklch(95% 0.006 255)"
+        ]
+      },
+      "escuro-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "oklch(94.5% 0.008 240)",
+        "tonalRamp": [
+          "oklch(15% 0.004 240)",
+          "oklch(25% 0.006 240)",
+          "oklch(35% 0.007 240)",
+          "oklch(45% 0.008 240)",
+          "oklch(55% 0.008 240)",
+          "oklch(65% 0.007 240)",
+          "oklch(80% 0.005 240)",
+          "oklch(95% 0.002 240)"
+        ]
+      },
+      "escuro-ink-2": {
+        "role": "neutral",
+        "displayName": "Night Soft Ink",
+        "canonical": "oklch(83% 0.012 240)",
+        "tonalRamp": [
+          "oklch(15% 0.006 240)",
+          "oklch(25% 0.009 240)",
+          "oklch(35% 0.011 240)",
+          "oklch(45% 0.012 240)",
+          "oklch(55% 0.012 240)",
+          "oklch(65% 0.011 240)",
+          "oklch(80% 0.007 240)",
+          "oklch(95% 0.003 240)"
+        ]
+      },
+      "escuro-muted": {
+        "role": "neutral",
+        "displayName": "Night Signage Grey",
+        "canonical": "oklch(72% 0.016 245)",
+        "tonalRamp": [
+          "oklch(15% 0.008 245)",
+          "oklch(25% 0.012 245)",
+          "oklch(35% 0.014 245)",
+          "oklch(45% 0.016 245)",
+          "oklch(55% 0.016 245)",
+          "oklch(65% 0.014 245)",
+          "oklch(80% 0.01 245)",
+          "oklch(95% 0.004 245)"
+        ]
+      },
+      "escuro-rule": {
+        "role": "neutral",
+        "displayName": "Night Rule",
+        "canonical": "oklch(34% 0.02 255)",
+        "tonalRamp": [
+          "oklch(15% 0.01 255)",
+          "oklch(25% 0.015 255)",
+          "oklch(35% 0.018 255)",
+          "oklch(45% 0.02 255)",
+          "oklch(55% 0.02 255)",
+          "oklch(65% 0.018 255)",
+          "oklch(80% 0.012 255)",
+          "oklch(95% 0.005 255)"
+        ]
+      },
+      "escuro-pagamento": {
+        "role": "primary",
+        "displayName": "Night Payment Line",
+        "canonical": "oklch(80% 0.012 245)",
+        "tonalRamp": [
+          "oklch(15% 0.006 245)",
+          "oklch(25% 0.009 245)",
+          "oklch(35% 0.011 245)",
+          "oklch(45% 0.012 245)",
+          "oklch(55% 0.012 245)",
+          "oklch(65% 0.011 245)",
+          "oklch(80% 0.007 245)",
+          "oklch(95% 0.003 245)"
+        ]
+      },
+      "escuro-cbs": {
+        "role": "secondary",
+        "displayName": "Night Union Yellow",
+        "canonical": "oklch(83% 0.11 86)",
+        "tonalRamp": [
+          "oklch(15% 0.055 86)",
+          "oklch(25% 0.083 86)",
+          "oklch(35% 0.099 86)",
+          "oklch(45% 0.11 86)",
+          "oklch(55% 0.11 86)",
+          "oklch(65% 0.099 86)",
+          "oklch(80% 0.066 86)",
+          "oklch(95% 0.028 86)"
+        ]
+      },
+      "escuro-ibs": {
+        "role": "secondary",
+        "displayName": "Night State Blue",
+        "canonical": "oklch(72% 0.1 252)",
+        "tonalRamp": [
+          "oklch(15% 0.05 252)",
+          "oklch(25% 0.075 252)",
+          "oklch(35% 0.09 252)",
+          "oklch(45% 0.1 252)",
+          "oklch(55% 0.1 252)",
+          "oklch(65% 0.09 252)",
+          "oklch(80% 0.06 252)",
+          "oklch(95% 0.025 252)"
+        ]
+      },
+      "escuro-voce": {
+        "role": "primary",
+        "displayName": "Night Flag Green",
+        "canonical": "oklch(74% 0.11 155)",
+        "tonalRamp": [
+          "oklch(15% 0.055 155)",
+          "oklch(25% 0.083 155)",
+          "oklch(35% 0.099 155)",
+          "oklch(45% 0.11 155)",
+          "oklch(55% 0.11 155)",
+          "oklch(65% 0.099 155)",
+          "oklch(80% 0.066 155)",
+          "oklch(95% 0.028 155)"
+        ]
+      },
+      "escuro-link": {
+        "role": "tertiary",
+        "displayName": "Night Link Blue",
+        "canonical": "oklch(80% 0.08 252)",
+        "tonalRamp": [
+          "oklch(15% 0.04 252)",
+          "oklch(25% 0.06 252)",
+          "oklch(35% 0.072 252)",
+          "oklch(45% 0.08 252)",
+          "oklch(55% 0.08 252)",
+          "oklch(65% 0.072 252)",
+          "oklch(80% 0.048 252)",
+          "oklch(95% 0.02 252)"
+        ]
+      },
+      "escuro-error": {
+        "role": "tertiary",
+        "displayName": "Night Signal Red",
+        "canonical": "oklch(76% 0.12 27)",
+        "tonalRamp": [
+          "oklch(15% 0.06 27)",
+          "oklch(25% 0.09 27)",
+          "oklch(35% 0.108 27)",
+          "oklch(45% 0.12 27)",
+          "oklch(55% 0.12 27)",
+          "oklch(65% 0.108 27)",
+          "oklch(80% 0.072 27)",
+          "oklch(95% 0.03 27)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing h1 in the map cartouche. From 1024px it sizes to the map at 3.6cqw."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Landing section headings, each one a station on the green spine."
+      },
+      "doc-display": {
+        "displayName": "Doc Display",
+        "purpose": "h1 on documentation pages."
+      },
+      "doc-headline": {
+        "displayName": "Doc Headline",
+        "purpose": "h2 on documentation pages, with a 1px rule above and 32px padding."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "h3 on documentation pages."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The line under the hero title, Soft Graphite, max 40ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Landing paragraphs, 46ch to 52ch."
+      },
+      "body-docs": {
+        "displayName": "Body (docs)",
+        "purpose": "Documentation paragraphs and list items."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Money values in the receipt, tabular."
+      },
+      "figure-large": {
+        "displayName": "Figure Large",
+        "purpose": "The net amount ('Você recebe') in the receipt."
+      },
+      "field": {
+        "displayName": "Field",
+        "purpose": "The boleto value input."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Copy, map buttons, demo tabs and buttons, the line link."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Table heads, legends, field labels. Captions use the same size at 400."
+      },
+      "map-station": {
+        "displayName": "Map Station",
+        "purpose": "Station names on the hero map (13px on the compact map)."
+      },
+      "map-value": {
+        "displayName": "Map Value",
+        "purpose": "Terminal values on the hero map, 22px for the 'you' terminal."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Overpass Mono, only for code."
+      }
+    },
+    "shadows": [
+      {
+        "name": "station-ring",
+        "value": "0 0 0 2px var(--color-ink)",
+        "purpose": "Hard ring around the 14px colour dots, paired with a 3px Station White border so the dot reads as a station."
+      },
+      {
+        "name": "new-version-ring",
+        "value": "0 0 0 3px var(--color-estacao), 0 0 0 6px var(--linha-voce)",
+        "purpose": "Marks a stop whose version changed since the previous check."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Arrivals and settling: station pulses, terminal tint, page entry, theme reveal."
+      },
+      {
+        "name": "ease-trem",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Anything that travels along a line: version segments, the demo step train."
+      },
+      {
+        "name": "dur-micro",
+        "value": "120ms",
+        "purpose": "Hover and press feedback."
+      },
+      {
+        "name": "dur-short",
+        "value": "220ms",
+        "purpose": "State changes, demo transitions."
+      },
+      {
+        "name": "press",
+        "value": "transform: scale(0.97)",
+        "purpose": "Active state on every button."
+      },
+      {
+        "name": "viagem-tronco",
+        "value": "1500ms",
+        "purpose": "Hero train down the trunk, cubic in-out (speeds up and brakes)."
+      },
+      {
+        "name": "viagem-pausa",
+        "value": "280ms",
+        "purpose": "Stop at the Liquidação interchange before the split."
+      },
+      {
+        "name": "viagem-ramo",
+        "value": "voce 900ms, cbs 1500ms, ibs 1500ms",
+        "purpose": "Each branch train to its terminal, cubic out."
+      },
+      {
+        "name": "conta",
+        "value": "420ms",
+        "purpose": "A value counts up on arrival, cubic out. In the receipt IBS follows CBS by 160ms."
+      },
+      {
+        "name": "pg-parada",
+        "value": "520ms var(--ease-out), scale 1.35, Union Yellow fill at 35%",
+        "purpose": "A map station as the train passes."
+      },
+      {
+        "name": "pg-encosta",
+        "value": "900ms var(--ease-out), fill from 40% line colour",
+        "purpose": "A terminal pill as its train arrives."
+      },
+      {
+        "name": "pg-acende + pg-onda",
+        "value": "480ms scale 1.3 Union Yellow; 900ms green ring to scale 2.6",
+        "purpose": "A station heading lights when its section reaches 65% of the viewport."
+      },
+      {
+        "name": "versoes-cascata",
+        "value": "segment 420ms var(--ease-trem), stagger 90ms per row; stop enters 12px from the left",
+        "purpose": "Version rows draw as line segments on entry."
+      },
+      {
+        "name": "grafico",
+        "value": "1400ms var(--ease-trem), packages 400ms later",
+        "purpose": "Chart series draw in, stops appear in sequence."
+      },
+      {
+        "name": "troca-de-tema",
+        "value": "480ms var(--ease-out), circle clip-path from the toggle",
+        "purpose": "Light and dark switch through the View Transitions API."
+      },
+      {
+        "name": "troca-de-pagina",
+        "value": "out 140ms ease-in fade; in 320ms var(--ease-out) from 12px below",
+        "purpose": "Only the content moves between pages; nav and sidebar stay."
+      },
+      {
+        "name": "demo-passo",
+        "value": "in 220ms 16px from the side; out 110ms ease-in",
+        "purpose": "Demo step change."
+      },
+      {
+        "name": "demo-trem",
+        "value": "560ms var(--ease-trem)",
+        "purpose": "The train in the demo step rail."
+      },
+      {
+        "name": "circulacao",
+        "value": "SMIL loops, 3.5s to 10s per line",
+        "purpose": "Small cars circulate after the trip; pausable and paused off screen."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Final state only: full lines, exact values, no trains, no guide train on the spine."
+      },
+      {
+        "name": "etiqueta-do-trem",
+        "value": "ink tag, Station White text, 800 weight, 1.25 times the line width",
+        "purpose": "Each hero train carries its amount: beside it on vertical lines, above it on lines that run right. The origin value dims to 35% while the train travels."
+      },
+      {
+        "name": "armado",
+        "value": "final values at 45% opacity, stations at scale 0.3",
+        "purpose": "Before a section enters the screen it shows its real values, dimmed; the receipt recounts from zero on arrival, version stops and chart stops grow to full size."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tabela-versoes",
+        "value": "720px"
+      },
+      {
+        "name": "ramais",
+        "value": "640px"
+      },
+      {
+        "name": "duas-colunas",
+        "value": "960px"
+      },
+      {
+        "name": "mapa-largo",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Command with Copy",
+      "kind": "button",
+      "refersTo": "comando",
+      "description": "The npx command pill, the main action. The Copy button fills its right side.",
+      "html": "<div class=\"ds-comando\"><code>npx @splitbr/mock</code><button type=\"button\" class=\"ds-copiar\">Copiar</button></div>",
+      "css": ".ds-comando { display: inline-flex; align-items: stretch; min-height: 52px; border: 2px solid var(--color-ink); border-radius: 999px; overflow: hidden; background: var(--color-paper); } .ds-comando code { display: flex; align-items: center; padding: 0 16px 0 20px; font-family: var(--font-mono); font-size: 0.98rem; color: var(--color-ink); white-space: nowrap; } .ds-copiar { padding: 0 20px; border: 0; background: var(--linha-pagamento); color: var(--color-estacao); font: 700 0.95rem/1 var(--font-body); cursor: pointer; transition: background-color 120ms ease-out, transform 120ms ease-out; } .ds-copiar:hover { background: var(--color-ink); } .ds-copiar:active { transform: scale(0.97); } .ds-copiar:focus-visible { outline: 2px solid var(--color-estacao); outline-offset: -4px; } .ds-copiar[data-estado=\"copiado\"] { background: var(--linha-voce-texto); }"
+    },
+    {
+      "name": "Map Button",
+      "kind": "button",
+      "refersTo": "button-mapa",
+      "description": "Secondary pill on the map: Station White with a 2px ink outline. The quiet variant uses a rule border.",
+      "html": "<button type=\"button\" class=\"ds-botao-mapa\">Passar outro boleto</button> <button type=\"button\" class=\"ds-botao-mapa ds-discreto\">Pausar os trens</button>",
+      "css": ".ds-botao-mapa { min-height: 44px; padding: 0 20px; border: 2px solid var(--color-ink); border-radius: 999px; background: var(--color-estacao); color: var(--color-ink); font: 700 0.92rem/1 var(--font-body); white-space: nowrap; cursor: pointer; transition: background-color 120ms ease-out, transform 120ms ease-out; } .ds-botao-mapa:hover { background: var(--color-paper-3); } .ds-botao-mapa:active { transform: scale(0.97); } .ds-botao-mapa:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; } .ds-discreto { border-color: var(--color-rule); color: var(--color-ink-2); }"
+    },
+    {
+      "name": "Line Link",
+      "kind": "custom",
+      "refersTo": "link-linha",
+      "description": "The main text link: ink text with a thick green underline that turns ink on hover.",
+      "html": "<a class=\"ds-link\" href=\"#\">Rode em 10 minutos</a>",
+      "css": ".ds-link { display: inline-flex; align-items: center; min-height: 44px; font: 700 1rem var(--font-body); color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--linha-voce); text-decoration-thickness: 3px; text-underline-offset: 0.3em; white-space: nowrap; transition: text-decoration-color 120ms ease-out; } .ds-link:hover { text-decoration-color: var(--color-ink); } .ds-link:active { color: var(--color-ink-2); } .ds-link:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Value Field",
+      "kind": "input",
+      "refersTo": "campo",
+      "description": "The boleto value input: a Station White pill with a 2px ink outline and a muted R$ prefix.",
+      "html": "<label class=\"ds-campo\"><span>R$</span><input inputmode=\"decimal\" value=\"1.000,00\" aria-label=\"Valor do boleto\" /></label>",
+      "css": ".ds-campo { display: flex; align-items: center; gap: 8px; max-width: 320px; min-height: 56px; padding: 0 20px; border: 2px solid var(--color-ink); border-radius: 999px; background: var(--color-estacao); font: 800 1.35rem/1 var(--font-display); transition: border-color 120ms ease-out; } .ds-campo:hover { border-color: var(--color-ink-2); } .ds-campo:focus-within { outline: 2px solid var(--color-focus); outline-offset: 2px; } .ds-campo span { color: var(--color-muted); } .ds-campo input { height: 52px; width: 100%; min-width: 0; border: 0; background: none; color: var(--color-ink); font: inherit; font-variant-numeric: tabular-nums; outline: none; }"
+    },
+    {
+      "name": "Station Heading",
+      "kind": "custom",
+      "refersTo": "estacao-marker",
+      "description": "A section heading as a station on the green page spine.",
+      "html": "<div class=\"ds-eixo\"><span class=\"ds-trilho\"></span><h2 class=\"ds-estacao\">Um boleto liquidado</h2></div>",
+      "css": ".ds-eixo { position: relative; padding: 24px 0 24px 64px; } .ds-trilho { position: absolute; top: 0; bottom: 0; left: 21px; width: 12px; background: var(--linha-voce); } .ds-estacao { position: relative; margin: 0; font: 800 2rem/1.08 var(--font-display); letter-spacing: -0.02em; color: var(--color-ink); } .ds-estacao::before { content: \"\"; position: absolute; left: -48px; top: calc(0.54em - 12px); width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; background: var(--color-estacao); border: 4.8px solid var(--color-ink); }"
+    },
+    {
+      "name": "Receipt",
+      "kind": "card",
+      "refersTo": "bilhete",
+      "description": "The liquidation receipt: Station White, 2px ink border, rows split by rules, station dots and a pill colour bar.",
+      "html": "<div class=\"ds-bilhete\"><div class=\"ds-linha\"><span><i class=\"ds-cor ds-cbs\"></i>CBS para a União</span><b>R$ 9,00</b></div><div class=\"ds-linha\"><span><i class=\"ds-cor ds-ibs\"></i>IBS para estados e municípios</span><b>R$ 1,00</b></div><div class=\"ds-linha ds-liquido\"><span><i class=\"ds-cor ds-voce\"></i>Você recebe</span><b>R$ 990,00</b></div><div class=\"ds-barra\"><span class=\"ds-voce\" style=\"flex:99\"></span><span class=\"ds-cbs\" style=\"flex:0.9\"></span><span class=\"ds-ibs\" style=\"flex:0.1\"></span></div></div>",
+      "css": ".ds-bilhete { padding: 24px 28px; background: var(--color-estacao); border: 2px solid var(--color-ink); border-radius: 16px; font-family: var(--font-body); } .ds-linha { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--color-rule); color: var(--color-ink-2); } .ds-linha b { font: 800 1.2rem/1 var(--font-display); color: var(--color-ink); font-variant-numeric: tabular-nums; } .ds-liquido { border-bottom: 0; color: var(--color-ink); font-weight: 700; } .ds-liquido b { font-size: 1.7rem; } .ds-cor { display: inline-block; width: 14px; height: 14px; margin-right: 12px; vertical-align: -1px; border-radius: 50%; border: 3px solid var(--color-estacao); box-shadow: 0 0 0 2px var(--color-ink); } .ds-barra { display: flex; gap: 4px; height: 12px; margin-top: 16px; } .ds-barra span { min-width: 12px; border-radius: 999px; } .ds-cbs { background: var(--linha-cbs); } .ds-ibs { background: var(--linha-ibs); } .ds-voce { background: var(--linha-voce); }"
+    },
+    {
+      "name": "Map Fragment",
+      "kind": "custom",
+      "refersTo": "estacao-marker",
+      "description": "The hero map grammar: a graphite trunk, a capsule interchange, branches at 45 degrees and a terminal pill.",
+      "html": "<svg class=\"ds-mapa\" viewBox=\"0 0 420 220\" aria-hidden=\"true\"><path class=\"ds-l ds-tronco\" d=\"M40,0 V130\"/><path class=\"ds-l ds-cbs\" d=\"M40,120 H200 L260,60 H280\"/><path class=\"ds-l ds-ibs\" d=\"M40,140 H220 L250,110 H280\"/><path class=\"ds-l ds-voce\" d=\"M40,130 V220\"/><circle class=\"ds-st\" cx=\"40\" cy=\"50\" r=\"9.6\"/><text class=\"ds-nome\" x=\"64\" y=\"50\" dy=\"0.35em\">Pagamento</text><rect class=\"ds-st\" x=\"20\" y=\"104\" width=\"40\" height=\"52\" rx=\"20\"/><text class=\"ds-nome ds-forte\" x=\"64\" y=\"94\">Liquidação</text><g transform=\"translate(288 34)\"><rect class=\"ds-pilula\" width=\"120\" height=\"52\" rx=\"26\"/><text class=\"ds-rot\" x=\"22\" y=\"21\">CBS</text><text class=\"ds-val\" x=\"22\" y=\"42\">R$ 9,00</text></g></svg>",
+      "css": ".ds-mapa { display: block; width: 100%; max-width: 420px; background: var(--color-paper); } .ds-l { fill: none; stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; } .ds-tronco { stroke: var(--linha-pagamento); } .ds-cbs { stroke: var(--linha-cbs); } .ds-ibs { stroke: var(--linha-ibs); } .ds-voce { stroke: var(--linha-voce); } .ds-st { fill: var(--color-estacao); stroke: var(--color-ink); stroke-width: 4.5; } .ds-nome { font: 700 15px/1 var(--font-body); fill: var(--color-ink-2); } .ds-forte { font-weight: 800; fill: var(--color-ink); } .ds-pilula { fill: var(--color-estacao); stroke: var(--linha-cbs); stroke-width: 3; } .ds-rot { font: 700 12px/1 var(--font-body); fill: var(--color-muted); } .ds-val { font: 800 18px/1 var(--font-display); fill: var(--color-ink); font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Demo Primary Button",
+      "kind": "button",
+      "refersTo": "demo-button-primary",
+      "description": "Primary step button in the interactive demo, with its ghost sibling.",
+      "html": "<button type=\"button\" class=\"ds-btn ds-ghost\">Voltar</button> <button type=\"button\" class=\"ds-btn ds-primario\">Próximo passo</button>",
+      "css": ".ds-btn { min-height: 48px; border: 0; border-radius: 999px; padding: 12px 20px; font: 700 1rem/1 var(--font-body); white-space: nowrap; cursor: pointer; transition: transform 220ms var(--ease-out), background-color 220ms var(--ease-out); } .ds-primario { background: var(--linha-pagamento); color: var(--color-estacao); } .ds-primario:hover { background: var(--color-ink); } .ds-ghost { background: transparent; color: var(--color-link); border: 1px solid var(--color-rule); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 3px solid var(--color-link); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Linha, the payment as a metro line",
+    "overview": "The site is a metro map. It draws on the São Paulo metro diagram and on the game Mini Metro: thick lines that run only at 0, 45 and 90 degrees, white stations with a dark outline, and an interchange drawn as a capsule. A payment travels down a graphite trunk, splits in three at the Liquidação interchange, and arrives at three terminals: CBS to the Union on the yellow line, IBS to states and municipalities on the blue line, and what is left for you on the green line. The green line then keeps going and becomes the spine of the landing page. Each section heading is a station on it.\n\nThe ground is cool, light map paper with a faint blue cast. Dark mode is the same map at night: blue-graphite paper, light ink, and stations that invert to a dark fill with a light outline. The Brazilian palette is present but muted, never flag-saturated. The world is flat. Depth comes from 2px ink outlines and from the station white sitting one step above the paper, not from shadows.\n\nMotion is the trip itself. A train carries R$ 1.000,00 down the trunk, the terminals count their values as it arrives, and stations flash when the reader reaches them. Every page is born in its final state in the HTML. Motion only runs in the browser with JavaScript and without `prefers-reduced-motion`.",
+    "keyCharacteristics": [
+      "Four line colours with fixed meaning: graphite payment, yellow CBS, blue IBS, green \"you\".",
+      "Octilinear geometry (0, 45, 90 degrees), checked by tests in `mapa.test.ts`.",
+      "Stations: white circle, dark outline. Interchange: capsule. Terminals: pills outlined in their line's colour.",
+      "One typeface family: Overpass for everything, Overpass Mono only for code. Weights 400, 700 and 800.",
+      "Flat surfaces, 2px ink outlines, pill-shaped controls.",
+      "Light by default, with a full night mode."
+    ],
+    "rules": [
+      {
+        "name": "The Four Lines Rule",
+        "body": "The four line colours carry money, not decoration. Graphite is the payment, yellow is CBS to the Union, blue is IBS to states and municipalities, green is what is left for you. A new chart, legend or map uses the same mapping.",
+        "section": "colors"
+      },
+      {
+        "name": "The Text Twin Rule",
+        "body": "Line colours draw lines, fills and dots. When a line colour has to be text on paper, use its `-texto` twin. Union Yellow is never text on paper.",
+        "section": "colors"
+      },
+      {
+        "name": "The Muted Brazil Rule",
+        "body": "The yellow, blue and green stay at the chroma in the tokens (0.105 to 0.115). No saturated flag colours.",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Weights Rule",
+        "body": "The site uses 400, 700 and 800, nothing else.",
+        "section": "typography"
+      },
+      {
+        "name": "The Sign Voice Rule",
+        "body": "Headings are sentence case, 800, with tight negative tracking and `text-wrap: balance`. No uppercase headings.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Money Rule",
+        "body": "Money, versions and dates are always set in tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Is Code Rule",
+        "body": "Overpass Mono appears only in code: the npx command, inline code, code blocks.",
+        "section": "typography"
+      },
+      {
+        "name": "The Octilinear Rule",
+        "body": "Every line on a map runs at 0, 45 or 90 degrees. The tests enforce it.",
+        "section": "layout"
+      },
+      {
+        "name": "The Clear Cartouche Rule",
+        "body": "Lines route around text. No line crosses the title cartouche, a terminal pill or a terminal name.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Map Rule",
+        "body": "Nothing floats. A surface earns presence with a 2px ink outline and Station White, never with a blur shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Born Final Rule",
+        "body": "Every page renders its final values in the HTML. Motion only runs with JavaScript and without `prefers-reduced-motion`, and under reduced motion the map shows full lines, correct values and no trains.",
+        "section": "motion"
+      },
+      {
+        "name": "The Line Easing Rule",
+        "body": "Movement along a line uses `--ease-trem`. Arrivals use `--ease-out`.",
+        "section": "motion"
+      }
+    ],
+    "dos": [
+      "Do keep the line colours on their meanings: `linha-pagamento` for the payment, `linha-cbs` for CBS and the Union, `linha-ibs` for IBS and states and municipalities, `linha-voce` for what is left for you.",
+      "Do use the `-texto` twins whenever a line colour becomes text on paper.",
+      "Do draw map lines only at 0, 45 and 90 degrees, with round caps and joins, and route them around text.",
+      "Do draw stations as Station White circles with an ink outline, and interchanges as capsules.",
+      "Do give surfaces that sit on the map Station White and a 2px ink border instead of a shadow.",
+      "Do make interactive controls pills (999px) at least 44px tall.",
+      "Do set money, versions and dates in tabular numerals.",
+      "Do keep headings in Overpass 800, sentence case, with negative tracking.",
+      "Do ship the final state in the HTML and make every animation optional under `prefers-reduced-motion`.",
+      "Do define every new colour for both modes, light in `:root` and night in `.dark`."
+    ],
+    "donts": [
+      "Don't draw lines at any angle other than 0, 45 or 90 degrees.",
+      "Don't set Union Yellow (`linha-cbs`) as text on paper.",
+      "Don't saturate the Brazilian colours beyond the token values.",
+      "Don't add blur shadows or floating cards.",
+      "Don't use Overpass Mono outside code, or weights other than 400, 700 and 800.",
+      "Don't set headings in uppercase.",
+      "Don't copy São Paulo metro logos or marks, or banknote imagery.",
+      "Don't load fonts from Google; the families are self-hosted.",
+      "Don't hide a value behind an animation: a count always ends on the exact value from `calcularSplit`."
+    ]
+  }
+}

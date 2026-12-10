@@ -3,7 +3,7 @@
   "private": true,
   "packageManager": "pnpm@11.1.2",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
     "build": "pnpm -r build",
@@ -16,13 +16,13 @@
     "test:site": "pnpm --filter @splitbr/client build && vitest run --config docs/site/vitest.config.ts"
   },
   "devDependencies": {
-    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/overpass": "^5.3.1",
+    "@fontsource-variable/overpass-mono": "^5.3.1",
     "vite": "^8.4.2",
     "vitepress": "1.6.4",
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@splitbr/client": "workspace:*",
-    "gsap": "^3.15.1"
+    "@splitbr/client": "workspace:*"
   }
 }

@@ -5,7 +5,7 @@
 Sem mudança de API: o client segue gerado do **OpenAPI v1.1.1**. Sai junto com o `@splitbr/mock` 0.3.1 para as versões dos dois pacotes seguirem iguais.
 
 - `VERSION` passa a `"0.3.1"`.
-- Ferramentas de build e teste atualizadas (`tsdown` 0.23, `vitest` 5). Fora a constante `VERSION`, o JavaScript gerado é idêntico byte a byte ao da 0.3.0, e as declarações de tipo exportam os mesmos nomes.
+- Ferramentas de build e teste atualizadas (`tsdown` 0.23, `vitest` 5). O JavaScript gerado tem o mesmo comportamento da 0.3.0: fora a constante `VERSION`, mudam só comentários do bundler e uma constante já calculada (`3 * 36e5` vira `108e5`). As declarações de tipo exportam os mesmos nomes.
 
 ## 0.3.0 (2026-10-22)
 

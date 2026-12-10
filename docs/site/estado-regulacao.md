@@ -19,7 +19,7 @@ As siglas do quadro: **IBS** (Imposto sobre Bens e Serviços) e **CBS** (Contrib
 | NT 2026.004 (CNPJ alfanumérico) | v1.01 | 08/06/2026 | [Portal NF-e, Notas Técnicas](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=04BIflQt1aY=) |
 | Pacote de Liberação de esquemas XML | PL 010i v1.02 | 07/12/2026 | [Portal NF-e, Esquemas XML](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=BMPFMBoln3w=) |
 | PL 010d (esquemas para CNPJ alfanumérico) | v1.03 | 10/07/2026 | [Portal NF-e, Esquemas XML](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=BMPFMBoln3w=) |
-| Eventos da RTC (desde a NT 2025.002 v1.60, fora dela) | NT 2026.011 v1.00, esquemas no PL 010i | 07/12/2026 | [Portal NF-e, Esquemas XML](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=BMPFMBoln3w=) |
+| Eventos da RTC (desde a NT 2025.002 v1.60, fora dela) | NT 2026.011 v1.00, esquemas no PL 010i (o 110300 segue especificado na NT 2026.006, com esquema no PL 010h) | 07/12/2026 | [Portal NF-e, Esquemas XML](https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=BMPFMBoln3w=) |
 | Calculadora de Tributos (ambiente de produção) | app 1.7.3, banco V0074 | 26/11/2026 | [Endpoint de versão dos dados abertos](https://consumo.tributos.gov.br/servico/calcular-tributos-consumo/api/calculadora/dados-abertos/versao) |
 | OpenAPI da Plataforma de Split Payment | OAS 3.1, **v1.1.1**, 35 rotas | 24/09/2026 | [página do Split Payment no CGIBS](https://www.cgibs.gov.br/split-payment) |
 | OpenAPI da Calculadora (produção) | OAS 3.1.0, 50 rotas | capturado em 09/12/2026 | [api-docs no portal](https://consumo.tributos.gov.br/servico/calcular-tributos-consumo/api/api-docs) |

@@ -15,3 +15,6 @@ project-boostrap.md
 docs/site/.vitepress/dist/
 docs/site/.vitepress/cache/
 .impeccable/review/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.hallmark/

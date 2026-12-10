@@ -1,7 +1,8 @@
 /**
- * Tokens da demo interativa no tema "pregao" (2026-12-09). A demo acompanha o
+ * Tokens da demo interativa no tema "linha" (2026-12-09). A demo acompanha o
  * modo do site: todos os valores sao tokens de custom.css, que ja trocam no
- * escuro. O fisco em ouro e anil, o liquido da empresa no verde do painel.
+ * escuro. O fisco no azul do IBS, o liquido da empresa no verde de voce; os
+ * passos andam numa linha de metro.
  */
 
 .splitbr-demo {
@@ -13,33 +14,37 @@
   --demo-text-1: var(--color-ink);
   --demo-text-2: var(--color-ink-2);
 
-  --demo-accent: var(--color-anil);
-  --demo-accent-text: var(--color-anil);
-  --demo-cta-bg: var(--color-board);
-  --demo-cta-fg: var(--color-board-ink);
+  --demo-accent: var(--color-link);
+  --demo-accent-text: var(--color-link);
+  --demo-cta-bg: var(--linha-pagamento);
+  --demo-cta-fg: var(--color-estacao);
   --demo-cta-hover: var(--color-ink);
 
-  --demo-gradient: var(--color-gold);
+  --demo-gradient: var(--linha-cbs);
+  --demo-linha: var(--linha-voce);
 
-  --demo-fisco: var(--color-anil);
-  --demo-empresa: var(--color-ink);
+  --demo-fisco: var(--linha-ibs-texto);
+  --demo-empresa: var(--linha-voce-texto);
   --demo-atencao: var(--color-error);
 
-  --demo-font-title: 600 1.6rem / 1.1 var(--font-display);
-  --demo-num: 600 clamp(2rem, 3.6vw, 2.8rem) / 1 var(--font-display);
+  --demo-font-title: 800 1.5rem / 1.15 var(--font-display);
+  --demo-num: 800 clamp(1.6rem, 3vw, 2.4rem) / 1 var(--font-display);
 
-  --demo-radius: 4px;
-  --demo-radius-sm: 4px;
+  --demo-radius: 16px;
+  --demo-radius-sm: 12px;
   --demo-gap: 16px;
   --demo-shadow: none;
   --demo-shadow-card: none;
 
   --demo-ease: var(--ease-out);
   --demo-dur: 220ms;
+  --demo-ease-trem: var(--ease-trem);
+  --demo-dur-trem: 560ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .splitbr-demo {
     --demo-dur: 0ms;
+    --demo-dur-trem: 0ms;
   }
 }

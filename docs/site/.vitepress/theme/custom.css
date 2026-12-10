@@ -1,66 +1,76 @@
-/* Hallmark · tokens do tema "pregao" (2026-12-09). O carimbo da pagina inicial fica em inicio.css.
+/* Hallmark · tokens do tema "linha" (2026-12-09). O carimbo da pagina inicial fica em inicio.css.
  *
- * O Brasil entra pela cor e pela letra, sem bandeira desenhada: verde-mata
- * dessaturado como campo, ouro apagado nos numeros do painel, anil nos links.
- * Clima de bolsa: o painel de cotacoes e escuro nos dois modos, como um
- * letreiro de pregao; o resto do site le em papel verde-acinzentado claro e,
- * no modo escuro, em verde quase preto.
+ * O site e um mapa de metro: papel frio e claro (de noite, azul-grafite), e as
+ * linhas nas cores do Brasil, apagadas. Grafite e o pagamento; amarelo, a CBS
+ * que vai para a Uniao; azul, o IBS de estados e municipios; verde, o que
+ * sobra para voce, que tambem e o eixo da pagina inicial. Referencias: o
+ * diagrama do metro de Sao Paulo e o jogo Mini Metro.
  *
- * Tipografia brasileira e auto-hospedada (@fontsource, sem chamada ao Google):
- * Tomorrow (Tony de Marco e Monica Rizzolli) nos titulos e numeros do painel;
- * Gabarito (Naipe Foundry) no texto corrido.
+ * Tipografia auto-hospedada (@fontsource, sem chamada ao Google): Overpass,
+ * desenhada a partir da Highway Gothic das placas de estrada, em titulos,
+ * rotulos e texto; Overpass Mono so em codigo.
  */
-@import "@fontsource/tomorrow/500.css";
-@import "@fontsource/tomorrow/600.css";
-@import "@fontsource-variable/gabarito/wght.css";
+@import "@fontsource-variable/overpass/wght.css";
+@import "@fontsource-variable/overpass-mono/wght.css";
 
 :root {
-  --color-paper: oklch(97.2% 0.007 150);
-  --color-paper-2: oklch(94.2% 0.011 152);
-  --color-paper-3: oklch(90.5% 0.015 155);
-  --color-ink: oklch(23% 0.035 162);
-  --color-ink-2: oklch(37% 0.03 162);
-  --color-muted: oklch(48% 0.026 162);
-  --color-rule: oklch(85% 0.016 155);
+  --color-paper: oklch(97.6% 0.004 240);
+  --color-paper-2: oklch(95% 0.006 240);
+  --color-paper-3: oklch(91.5% 0.009 240);
+  --color-ink: oklch(24% 0.022 255);
+  --color-ink-2: oklch(38% 0.02 255);
+  --color-muted: oklch(47% 0.02 255);
+  --color-rule: oklch(86% 0.011 240);
+  /* Estacao: o branco do mapa, um passo acima do papel. */
+  --color-estacao: oklch(99.4% 0.002 240);
 
-  /* O painel: escuro nos dois modos. */
-  --color-board: oklch(28% 0.048 162);
-  --color-board-2: oklch(32.5% 0.05 162);
-  --color-board-rule: oklch(40% 0.042 162);
-  --color-board-ink: oklch(95.5% 0.012 150);
-  --color-board-ink-2: oklch(81% 0.03 152);
-
-  --color-gold: oklch(84% 0.11 86);
-  --color-gold-ink: oklch(28% 0.048 162);
-  --color-anil: oklch(42% 0.1 262);
-  --color-anil-board: oklch(82% 0.07 255);
+  /* As linhas. */
+  --linha-pagamento: oklch(38% 0.018 255);
+  --linha-cbs: oklch(81% 0.115 86);
+  --linha-ibs: oklch(56% 0.105 252);
+  --linha-voce: oklch(57% 0.105 155);
+  /* Texto nas cores das linhas, quando a linha vira rotulo. */
+  --linha-cbs-texto: oklch(42% 0.08 80);
+  --linha-ibs-texto: oklch(45% 0.11 252);
+  --linha-voce-texto: oklch(43% 0.09 155);
 
   --color-error: oklch(50% 0.17 27);
+  --color-link: oklch(45% 0.12 252);
+  --color-focus: oklch(48% 0.14 252);
 
-  --color-accent: var(--color-gold);
-  --color-accent-ink: var(--color-gold-ink);
-  --color-focus: var(--color-anil);
+  /* Nomes antigos, ainda lidos pelas paginas de documentacao e pela demo. */
+  --color-board: var(--linha-pagamento);
+  --color-board-ink: var(--color-estacao);
+  --color-gold: var(--linha-cbs);
+  --color-gold-ink: var(--color-ink);
+  --color-anil: var(--color-link);
 
-  --font-display: "Tomorrow", "Gabarito Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Gabarito Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace;
+  --color-accent: var(--linha-pagamento);
+  --color-accent-ink: var(--color-estacao);
+
+  --font-display: "Overpass Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Overpass Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Overpass Mono Variable", ui-monospace, "SFMono-Regular", "Menlo", monospace;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-trem: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms;
   --dur-short: 220ms;
 
-  /* Valores do modo escuro, aplicados pelo bloco .dark abaixo. */
-  --escuro-paper: oklch(19% 0.028 162);
-  --escuro-paper-2: oklch(22.5% 0.033 162);
-  --escuro-paper-3: oklch(27% 0.038 162);
-  --escuro-ink: oklch(94.5% 0.012 150);
-  --escuro-ink-2: oklch(81% 0.022 150);
-  --escuro-muted: oklch(70% 0.024 155);
-  --escuro-rule: oklch(33% 0.03 162);
-  --escuro-board: oklch(24% 0.044 162);
-  --escuro-board-2: oklch(28.5% 0.048 162);
-  --escuro-board-rule: oklch(37% 0.04 162);
-  --escuro-anil: oklch(80% 0.07 255);
+  /* Valores do modo escuro (o mapa de noite), aplicados pelo bloco .dark abaixo. */
+  --escuro-paper: oklch(20.5% 0.02 255);
+  --escuro-paper-2: oklch(23.5% 0.022 255);
+  --escuro-paper-3: oklch(28% 0.024 255);
+  --escuro-ink: oklch(94.5% 0.008 240);
+  --escuro-ink-2: oklch(83% 0.012 240);
+  --escuro-muted: oklch(72% 0.016 245);
+  --escuro-rule: oklch(34% 0.02 255);
+  --escuro-estacao: oklch(20.5% 0.02 255);
+  --escuro-pagamento: oklch(80% 0.012 245);
+  --escuro-cbs: oklch(83% 0.11 86);
+  --escuro-ibs: oklch(72% 0.1 252);
+  --escuro-voce: oklch(74% 0.11 155);
+  --escuro-link: oklch(80% 0.08 252);
   --escuro-error: oklch(76% 0.12 27);
 
   --vp-font-family-base: var(--font-body);
@@ -77,24 +87,24 @@
   --vp-c-gutter: var(--color-rule);
   --vp-c-border: var(--color-rule);
 
-  --vp-c-brand-1: var(--color-anil);
+  --vp-c-brand-1: var(--color-link);
   --vp-c-brand-2: var(--color-ink);
-  --vp-c-brand-3: var(--color-board);
-  --vp-c-brand-soft: color-mix(in oklab, var(--color-anil) 12%, transparent);
+  --vp-c-brand-3: var(--linha-pagamento);
+  --vp-c-brand-soft: color-mix(in oklab, var(--color-link) 12%, transparent);
 
   --vp-c-default-soft: var(--color-paper-3);
   --vp-code-bg: var(--color-paper-3);
   --vp-code-color: var(--color-ink);
   --vp-code-block-bg: var(--color-paper-2);
 
-  --vp-button-brand-bg: var(--color-board);
-  --vp-button-brand-text: var(--color-board-ink);
-  --vp-button-brand-border: var(--color-board);
+  --vp-button-brand-bg: var(--linha-pagamento);
+  --vp-button-brand-text: var(--color-estacao);
+  --vp-button-brand-border: var(--linha-pagamento);
   --vp-button-brand-hover-bg: var(--color-ink);
-  --vp-button-brand-hover-text: var(--color-gold);
+  --vp-button-brand-hover-text: var(--color-estacao);
   --vp-button-brand-hover-border: var(--color-ink);
   --vp-button-brand-active-bg: var(--color-ink);
-  --vp-button-brand-active-text: var(--color-gold);
+  --vp-button-brand-active-text: var(--color-estacao);
 
   --vp-nav-bg-color: var(--color-paper);
   --vp-local-nav-bg-color: var(--color-paper);
@@ -103,8 +113,8 @@
   --vp-custom-block-tip-bg: var(--color-paper-2);
   --vp-custom-block-tip-border: var(--color-rule);
   --vp-custom-block-info-bg: var(--color-paper-2);
-  --vp-custom-block-warning-bg: color-mix(in oklab, var(--color-gold) 26%, var(--color-paper));
-  --vp-custom-block-warning-border: color-mix(in oklab, var(--color-gold) 60%, var(--color-ink));
+  --vp-custom-block-warning-bg: color-mix(in oklab, var(--linha-cbs) 24%, var(--color-paper));
+  --vp-custom-block-warning-border: color-mix(in oklab, var(--linha-cbs) 70%, var(--color-ink));
   --vp-custom-block-warning-text: var(--color-ink);
 }
 
@@ -116,26 +126,29 @@
   --color-ink-2: var(--escuro-ink-2);
   --color-muted: var(--escuro-muted);
   --color-rule: var(--escuro-rule);
+  --color-estacao: var(--escuro-estacao);
 
-  --color-board: var(--escuro-board);
-  --color-board-2: var(--escuro-board-2);
-  --color-board-rule: var(--escuro-board-rule);
+  --linha-pagamento: var(--escuro-pagamento);
+  --linha-cbs: var(--escuro-cbs);
+  --linha-ibs: var(--escuro-ibs);
+  --linha-voce: var(--escuro-voce);
+  --linha-cbs-texto: var(--escuro-cbs);
+  --linha-ibs-texto: var(--escuro-ibs);
+  --linha-voce-texto: var(--escuro-voce);
 
-  --color-anil: var(--escuro-anil);
+  --color-link: var(--escuro-link);
   --color-error: var(--escuro-error);
-  --color-focus: var(--color-gold);
+  --color-focus: var(--escuro-cbs);
+  --color-board-ink: var(--escuro-paper);
+  --color-accent-ink: var(--escuro-paper);
 
-  --vp-button-brand-bg: var(--color-gold);
-  --vp-button-brand-text: var(--color-gold-ink);
-  --vp-button-brand-border: var(--color-gold);
+  --vp-button-brand-text: var(--escuro-paper);
   --vp-button-brand-hover-bg: var(--color-ink);
-  --vp-button-brand-hover-text: var(--color-gold-ink);
-  --vp-button-brand-hover-border: var(--color-ink);
-  --vp-button-brand-active-bg: var(--color-ink);
-  --vp-button-brand-active-text: var(--color-gold-ink);
+  --vp-button-brand-hover-text: var(--escuro-paper);
+  --vp-button-brand-active-text: var(--escuro-paper);
 
-  --vp-custom-block-warning-bg: color-mix(in oklab, var(--color-gold) 14%, var(--color-paper));
-  --vp-custom-block-warning-border: color-mix(in oklab, var(--color-gold) 45%, var(--color-paper));
+  --vp-custom-block-warning-bg: color-mix(in oklab, var(--linha-cbs) 14%, var(--color-paper));
+  --vp-custom-block-warning-border: color-mix(in oklab, var(--linha-cbs) 45%, var(--color-paper));
 }
 
 /* Piso: nada vaza na horizontal, foco visivel na hora, superficies do navegador no tema. */
@@ -147,10 +160,10 @@ html {
   scrollbar-color: var(--color-muted) var(--color-paper);
 }
 body {
-  caret-color: var(--color-anil);
+  caret-color: var(--color-link);
 }
 ::selection {
-  background: color-mix(in oklab, var(--color-gold) 45%, transparent);
+  background: color-mix(in oklab, var(--linha-cbs) 50%, transparent);
   color: var(--color-ink);
 }
 :focus-visible {
@@ -159,13 +172,13 @@ body {
   transition: none;
 }
 
-/* Titulos das paginas de documentacao: a voz do painel, sem caixa alta. */
+/* Titulos das paginas de documentacao: a voz das placas, sem caixa alta. */
 .vp-doc h1,
 .vp-doc h2,
 .vp-doc h3 {
   font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  letter-spacing: -0.015em;
   overflow-wrap: break-word;
   min-width: 0;
   text-wrap: balance;
@@ -198,13 +211,13 @@ body {
   font-size: 0.92rem;
 }
 .vp-doc th {
-  background: var(--color-board);
-  color: var(--color-board-ink);
-  font-weight: 600;
+  background: var(--color-paper-3);
+  color: var(--color-ink);
+  font-weight: 700;
 }
 
 .vp-doc a {
-  color: var(--color-anil);
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 0.18em;
   text-decoration-thickness: 1px;
@@ -219,13 +232,19 @@ body {
 
 .VPNavBarTitle .title {
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 800;
   font-size: 1.2rem;
   letter-spacing: -0.01em;
 }
 
+/* Pesos do site: 400, 700 e 800. */
+.VPNavBarMenuLink,
+.VPNavScreenMenuLink {
+  font-weight: 700;
+}
+
 .VPFooter .message a {
-  color: var(--color-anil);
+  color: var(--color-link);
   text-decoration: underline;
 }
 

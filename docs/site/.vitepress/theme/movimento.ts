@@ -1,41 +1,15 @@
 /**
- * Movimento do tema "pregao".
+ * Movimento do tema "linha".
  *
- * Referencias: os paineis de cotacao de placas (Solari), que giram cada
- * caractere ate parar no valor; a contagem em sequencia do Balatro, em que
- * cada parcela soma na hora em que entra; e o splitter do Factorio, uma
- * esteira que se divide em faixas. Tudo aqui e opcional: a pagina nasce com
+ * Referencias: a contagem em sequencia do Balatro, em que cada parcela soma
+ * na hora em que entra, e o Mini Metro, em que o trem anda e a linha vive (a
+ * viagem do mapa fica em mapa.ts). Tudo aqui e opcional: a pagina nasce com
  * os valores finais no HTML e o movimento so roda no navegador, sem
  * prefers-reduced-motion.
  */
 
 export const movimentoReduzido = (): boolean =>
   typeof window === "undefined" || (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? true);
-
-const DIGITOS = "0123456789";
-const MAIUSCULAS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const MINUSCULAS = MAIUSCULAS.toLowerCase();
-
-/**
- * Quadros de uma placa: as `voltas` placas anteriores ao caractere final, na
- * ordem do tambor, e por ultimo o proprio caractere. Pontuacao nao gira.
- * Digito gira entre digitos e letra entre letras, para a largura nao pular.
- */
-export function quadrosDaPlaca(final: string, voltas: number): string[] {
-  const tambor = DIGITOS.includes(final)
-    ? DIGITOS
-    : MAIUSCULAS.includes(final)
-      ? MAIUSCULAS
-      : MINUSCULAS.includes(final)
-        ? MINUSCULAS
-        : "";
-  if (!tambor || voltas <= 0) return [final];
-  const fim = tambor.indexOf(final);
-  const quadros: string[] = [];
-  for (let k = voltas; k >= 1; k--) quadros.push(tambor[(fim - k + tambor.length * 8) % tambor.length]);
-  quadros.push(final);
-  return quadros;
-}
 
 /** Desaceleracao das chegadas (a mesma curva de --ease-out). */
 export const desacelerar = (p: number): number => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 3);

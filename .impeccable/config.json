@@ -1,0 +1,33 @@
+{
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "oversized-h1",
+        "value": "*",
+        "files": [
+          "docs/site/assets/og-image.html"
+        ],
+        "createdAt": "2026-12-10T02:34:12.859Z",
+        "reason": "Claude: og-image.html is the 1200x630 social preview card source, not a page; the large headline is the card itself"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "13px",
+        "files": [
+          "docs/site/.vitepress/theme/inicio.css"
+        ],
+        "createdAt": "2026-12-10T02:40:38.899Z",
+        "reason": "Claude: 13px is the compact hero map label size, documented in DESIGN.md Typography (map labels)"
+      }
+    ]
+  }
+}

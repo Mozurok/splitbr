@@ -7,10 +7,11 @@ import Layout from "./Layout.vue";
 import "./custom.css";
 import "./inicio.css";
 
-// Tema "pregao" (redesign de 2026-12-09): o Brasil em cores apagadas, com
-// clima de bolsa. Tokens e paginas de documentacao em custom.css; a pagina
-// inicial e o componente Inicio, com estilos em inicio.css. Layout.vue
-// acrescenta as transicoes de pagina e de tema; movimento.ts guarda o resto.
+// Tema "linha" (redesign de 2026-12-09): o site e um mapa de metro, com as
+// cores do Brasil apagadas. Tokens e paginas de documentacao em custom.css; a
+// pagina inicial e o componente Inicio (o mapa do hero em MapaLinha.vue e
+// mapa.ts), com estilos em inicio.css. Layout.vue acrescenta as transicoes de
+// pagina e de tema; movimento.ts guarda as contagens.
 export default {
   extends: DefaultTheme,
   Layout,

@@ -557,7 +557,7 @@
       {
         "name": "ease-trem",
         "value": "cubic-bezier(0.65, 0, 0.35, 1)",
-        "purpose": "Anything that travels along a line: version segments, chart series, demo step train."
+        "purpose": "Anything that travels along a line: version segments, the demo step train."
       },
       {
         "name": "dur-micro",
@@ -648,6 +648,16 @@
         "name": "reduced-motion",
         "value": "prefers-reduced-motion: reduce",
         "purpose": "Final state only: full lines, exact values, no trains, no guide train on the spine."
+      },
+      {
+        "name": "etiqueta-do-trem",
+        "value": "ink tag, Station White text, 800 weight, 1.25 times the line width",
+        "purpose": "Each hero train carries its amount: beside it on vertical lines, above it on lines that run right. The origin value dims to 35% while the train travels."
+      },
+      {
+        "name": "armado",
+        "value": "final values at 45% opacity, stations at scale 0.3",
+        "purpose": "Before a section enters the screen it shows its real values, dimmed; the receipt recounts from zero on arrival, version stops and chart stops grow to full size."
       }
     ],
     "breakpoints": [
@@ -656,8 +666,8 @@
         "value": "720px"
       },
       {
-        "name": "tabela-papeis",
-        "value": "900px"
+        "name": "ramais",
+        "value": "640px"
       },
       {
         "name": "duas-colunas",

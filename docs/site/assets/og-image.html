@@ -10,20 +10,20 @@
 <head>
 <meta charset="utf-8">
 <style>
-  @font-face { font-family: "Overpass"; font-weight: 100 900; src: url("../../../node_modules/@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2") format("woff2"); }
-  @font-face { font-family: "Overpass Mono"; font-weight: 300 700; src: url("../../../node_modules/@fontsource-variable/overpass-mono/files/overpass-mono-latin-wght-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Overpass Variable"; font-weight: 100 900; src: url("../../../node_modules/@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Overpass Mono Variable"; font-weight: 300 700; src: url("../../../node_modules/@fontsource-variable/overpass-mono/files/overpass-mono-latin-wght-normal.woff2") format("woff2"); }
   :root {
     --paper: oklch(97.6% 0.004 240); --ink: oklch(24% 0.022 255); --ink-2: oklch(38% 0.02 255); --rule: oklch(86% 0.011 240);
     --pagamento: oklch(38% 0.018 255); --cbs: oklch(81% 0.115 86); --ibs: oklch(56% 0.105 252); --voce: oklch(57% 0.105 155);
   }
-  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Overpass", sans-serif; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Overpass Variable", sans-serif; }
   main { position: relative; box-sizing: border-box; height: 100%; padding: 64px 80px; display: flex; flex-direction: column; justify-content: space-between; }
   .marca { display: flex; align-items: center; gap: 16px; font-weight: 800; font-size: 34px; }
   .marca svg { width: 52px; height: 52px; }
   h1 { margin: 0; font-weight: 800; font-size: 64px; line-height: 1.04; letter-spacing: -0.01em; max-width: 13ch; }
   p { margin: 20px 0 0; font-size: 26px; color: var(--ink-2); max-width: 26ch; }
   .base { display: flex; align-items: center; gap: 32px; }
-  code { font-family: "Overpass Mono", monospace; font-size: 28px; color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 12px 28px; }
+  code { font-family: "Overpass Mono Variable", monospace; font-size: 28px; color: var(--ink); border: 3px solid var(--ink); border-radius: 999px; padding: 12px 28px; }
   .url { font-size: 24px; color: var(--ink-2); }
   .mapa { position: absolute; inset: 0; width: 1200px; height: 630px; }
   .mapa path { fill: none; stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }

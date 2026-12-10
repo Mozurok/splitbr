@@ -24,6 +24,17 @@ export default defineConfig({
     ["meta", { property: "og:type", content: "website" }],
     ["meta", { property: "og:site_name", content: "splitbr" }],
     ["meta", { name: "twitter:card", content: "summary_large_image" }],
+    // Metricas sem cookies (metricas.ts). no_onload: a contagem sai do hook de
+    // rota, porque o VitePress troca de pagina sem recarregar.
+    [
+      "script",
+      {
+        async: "",
+        src: "https://gc.zgo.at/count.js",
+        "data-goatcounter": "https://mozurok.goatcounter.com/count",
+        "data-goatcounter-settings": '{"no_onload": true}',
+      },
+    ],
   ],
   // Sem essas tags, o link previa titulo/descricao (via <title>/description) mas
   // nenhuma imagem: cada pagina ganha og:title/description/image proprios aqui.
@@ -111,7 +122,7 @@ export default defineConfig({
     },
     footer: {
       message:
-        'Projeto independente e não oficial. Não afiliado à RFB, ao Comitê Gestor do IBS, ao Serpro ou à Núclea. Não é aconselhamento jurídico nem tributário.<br>Encontrou uma inconsistência? <a href="https://github.com/Mozurok/splitbr/issues" target="_blank" rel="noreferrer">Abra uma issue</a> que eu corrijo.',
+        'Projeto independente e não oficial. Não afiliado à RFB, ao Comitê Gestor do IBS, ao Serpro ou à Núclea. Não é aconselhamento jurídico nem tributário.<br>Encontrou uma inconsistência? <a href="https://github.com/Mozurok/splitbr/issues" target="_blank" rel="noreferrer">Abra uma issue</a> que eu corrijo.<br>As visitas são contadas pelo <a href="https://www.goatcounter.com" target="_blank" rel="noreferrer">GoatCounter</a>, sem cookies e sem dados pessoais.',
       copyright: "splitbr, licença MIT",
     },
   },

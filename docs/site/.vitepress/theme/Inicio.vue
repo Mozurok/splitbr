@@ -21,6 +21,7 @@ import MapaLinha from "./MapaLinha.vue";
 import { aoEntrarNaTela, movimentoReduzido, valorNaContagem } from "./movimento.js";
 import { formatarBRL } from "./demo/engine.js";
 import { lerValorEmCentavos, liquidarBoleto2026 } from "./boleto.js";
+import { contarEvento } from "./metricas.js";
 import { CHECAGEM_ANTERIOR, ULTIMA_CHECAGEM, cotacoes, historicoContrato, historicoPacotes } from "./painel.js";
 
 const COMANDO = "npx @splitbr/mock";
@@ -36,6 +37,7 @@ async function copiar() {
   try {
     await navigator.clipboard.writeText(COMANDO);
     copia.value = "copiado";
+    contarEvento("copiou-npx-mock", "Copiou o npx @splitbr/mock");
   } catch {
     copia.value = "erro";
   }

@@ -10,6 +10,7 @@ import { calcularSplit, formatarBRL } from "./demo/engine.js";
 import { livreParaCaso, type EntradaLivre } from "./demo/estado.js";
 import { casos } from "./demo/casos.js";
 import { snippetCodigo } from "./demo/codigo.js";
+import { contarEvento } from "./metricas.js";
 import "./demo.css";
 
 type Modo = "guiado" | "livre";
@@ -27,6 +28,13 @@ const passoIdx = ref(0);
 const casoAtivo = computed(() => casos[casoIdx.value]);
 const passo = computed(() => casoAtivo.value.passos[passoIdx.value]);
 const ultimoPasso = computed(() => passoIdx.value === casoAtivo.value.passos.length - 1);
+// Conta quem chega ao fim do passo a passo, uma vez por caso em cada visita.
+const casosVistos = new Set<number>();
+watch(ultimoPasso, (fim) => {
+  if (!fim || modo.value !== "guiado" || casosVistos.has(casoIdx.value)) return;
+  casosVistos.add(casoIdx.value);
+  contarEvento("demo-ate-o-fim", "Chegou ao fim da demo");
+});
 const resultadoGuiado = computed(() => calcularSplit(casoAtivo.value.entrada.segregacao));
 
 // Unificado
@@ -79,6 +87,7 @@ function copiar() {
   if (typeof navigator !== "undefined" && navigator.clipboard) {
     navigator.clipboard.writeText(codigoSnippet.value).then(() => {
       copiado.value = true;
+      contarEvento("copiou-codigo-demo", "Copiou o código da demo");
       setTimeout(() => (copiado.value = false), 1500);
     });
   }

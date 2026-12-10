@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 (2026-12-09)
+
+Sem mudança de comportamento nem de contrato: continua servindo o **OpenAPI v1.1.1**.
+
+- **Segurança:** a dependência mínima do `fastify` sobe para 5.12.8. As versões anteriores à 5.12.2 tinham falhas de validação de corpo, de cabeçalho e de URL (GHSA-667r-xxjv-c9mm, GHSA-p68q-wchp-6fh7, GHSA-hwr6-493r-vm6h, GHSA-9q9j-q6p8-xq58), além de negação de serviço por HTTP/2 no `find-my-way` e confusão de host no `fast-uri`. Quem roda o mock em rede compartilhada deve atualizar.
+- Imagem Docker e lockfile resolvem as versões corrigidas de `fast-uri` e `find-my-way`.
+
 ## 0.3.0 (2026-10-22)
 
 **Quebra compatibilidade.** Serve o contrato oficial **OpenAPI v1.1.1**, publicado pelo CGIBS em 24/09/2026. Veja o [guia de migração](https://mozurok.github.io/splitbr/migracao).

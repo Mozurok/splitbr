@@ -8,23 +8,23 @@ Purpose: catch new or revised official Split Payment / RTC artifacts before they
 1. CGIBS publications (manual revisions, resolucoes, Atos Tecnicos Conjuntos, the Plano de Implantacao)
    - URL: https://www.cgibs.gov.br/ (documents land under `https://www.cgibs.gov.br/upload/arquivos/<YYYYMM>/...`)
    - **Split Payment page: https://www.cgibs.gov.br/split-payment** — this is where the Platform's OpenAPI and the Manual de Integracao are published, both without login. It is now the fourth `drift-check.mjs` target (pinned inventory in `vendor/cgibs-split-payment-artefatos.json`), but check it by eye too: the detector compares the artifact list, not the contents of a re-uploaded file.
-   - Watch for (state as of 2026-10-22, all vendored): OAS past **v1.1.1**; Manual de Integracao past v1.1.1; Operacoes and Tempos past v1.0.1; Seguranca past v1.0.0; Redes past v1.0.1; Habilitacao de Participantes past v1.0.0; the **Plano de Implantacao**, the only document of the family still unpublished (listed in chapter 1 of every manual); new resolucoes (the series already runs to at least 17, and only 6/2026 is vendored); new **Ato Tecnico Conjunto RFB/CGIBS** at https://www.cgibs.gov.br/atos-tecnicos-conjuntos (n. 8 is the latest; n. 4 and n. 5 approved the Split Payment manuals).
+   - Watch for (state as of 2026-10-22, all vendored): OAS past **v1.1.1**; Manual de Integracao past v1.1.1; Operacoes and Tempos past v1.0.1; Seguranca past v1.0.0; Redes past v1.0.1; Habilitacao de Participantes past v1.0.0; the **Plano de Implantacao**, the only document of the family still unpublished (listed in chapter 1 of every manual); new resolucoes (the series already runs to at least 24, and only 6/2026 is vendored; n. 23 amends 6/2026 outside the Split Payment articles); new **Ato Tecnico Conjunto RFB/CGIBS** at https://www.cgibs.gov.br/atos-tecnicos-conjuntos (n. 14 is the latest, as of 2026-12-09; n. 4 and n. 5 approved the Split Payment manuals, and n. 9 to 14 approved no Plataforma document).
    - Run `pnpm drift-check` from the maintainer machine as part of this step. It is the only place the CGIBS target actually compares (see the 2026-09-04 note below), and it caught the v1.1.1 package on its first run on 2026-10-22, 28 days late.
 
 2. Portal NF-e Notas Tecnicas listing (NT/IT revisions)
    - URL: https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=04BIflQt1aY=
    - Schemas sibling page: https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=BMPFMBoln3w=
-   - Watch for (state as of 2026-10-22, all vendored unless said otherwise): NT 2025.002 past **v1.52** (01/10/2026); IT 2025.002 past **v1.70** (01/10/2026); NT 2026.001 v1.02b (31/07/2026); NT 2026.006 v1.00 (25/08/2026, NF-e to split-payment transaction binding); IT 2026.001 v1.01 (25/08/2026); new Pacote de Liberacao past **010f v1.04** (31/08/2026) and past 010d v1.03 (10/07/2026); RTC events schema v1.40 (27/07/2026).
+   - Watch for (state as of 2026-12-09, all vendored unless said otherwise): NT 2025.002 past **v1.61** (09/12/2026); IT 2025.002 past **v1.71** (30/10/2026); NT 2026.006 past **v1.02** (02/12/2026, production 14/12/2026); NT 2026.011 past **v1.00** (07/12/2026, RTC events, now outside NT 2025.002); NT 2026.001 v1.02b (31/07/2026); NT 2026.006 v1.00 (25/08/2026, NF-e to split-payment transaction binding); IT 2026.001 v1.01 (25/08/2026); new Pacote de Liberacao past **010i v1.02** (07/12/2026; 010g and 010h also vendored) and past 010d v1.03 (10/07/2026); RTC events schema v1.40 (27/07/2026).
    - Access note: these listing pages do an ASP.NET cookie redirect and return HTTP 302 to a plain fetch. Use a browser user-agent plus a cookie jar before concluding a source is down: `curl -sL -c cj.txt -b cj.txt -A "Mozilla/5.0 ..." "<url>"`. The same warning, with the exact command, is in `watch-routine-prompt.md`; treating an empty result as "nothing published" is a recorded past failure of this routine.
 
 3. Receita Federal news (atos conjuntos, manual releases, Calculadora announcements)
    - URL: https://www.gov.br/receitafederal/pt-br/assuntos/noticias
-   - Watch for: new Ato Conjunto RFB/CGIBS (Manual de Integracao revisions, Etapa 2 arranjos); Calculadora releases and the roadmap GitHub publication (due by Dec/2026); piloto RTC changes.
+   - Watch for: new Ato Conjunto RFB/CGIBS (Manual de Integracao revisions, Etapa 2 arranjos); Calculadora releases (its source code went public on GitHub under MIT on 2026-11-16, Portaria Cotec n. 342); piloto RTC changes.
 
 4. Calculadora content-version endpoint (normative DB updates delivered to local installs)
    - URL: https://consumo.tributos.gov.br/servico/calcular-tributos-consumo/api/calculadora/dados-abertos/versao
    - Quick check: `curl -s https://consumo.tributos.gov.br/servico/calcular-tributos-consumo/api/calculadora/dados-abertos/versao`
-   - Watch for: version bump vs production, which was app **1.5.4-082a5001** and DB **V0059** (dated 2026-09-30) on 2026-10-22; the piloto was already on app 1.6.0. The vendored offline distribution is behind it (component 1.2.4, DB V0039, retrieved 2026-07-10) and re-downloading it is open work. A bump means re-capture specs and re-check the CST x cClassTrib tables.
+   - Watch for: version bump vs production, which was app **1.7.3-a286b4b3** and DB **V0074** (dated 2026-11-26) on 2026-12-09, with the piloto on the same version. The vendored offline distribution is behind it (component 1.2.4, DB V0039, retrieved 2026-07-10) and re-downloading it is open work. A bump means re-capture specs and re-check the CST x cClassTrib tables.
 
 ## On finding something new
 
@@ -35,6 +35,10 @@ Purpose: catch new or revised official Split Payment / RTC artifacts before they
 ## Trigger mechanism
 
 Decided (D-3, 2026-07-20; repointed at launch, 2026-07-21): the maintainer runs this checklist as a scheduled cloud routine, every Monday 09:00 America/Sao_Paulo, reporting only diffs vs the vendored baseline. The live baseline is the PUBLIC repo itself: the routine clones https://github.com/Mozurok/splitbr (shallow) and reads `vendor/MANIFEST.md` as the source of truth for vendored versions, so the baseline never drifts from what is actually pinned. Anyone can reproduce it manually with this file, or wire their own scheduler: the checklist above is the whole contract. Standing fact outside the MANIFEST: o Plano de Implantacao e o unico documento da familia Split Payment ainda nao publicado. Os outros seis estao vendorados desde 2026-10-22.
+
+## Estado da rotina (auditado em 2026-12-09)
+
+Terceira vez o mesmo padrão. O workflow de drift abriu a issue #18 em 02/11 (contrato da Calculadora divergente) e a reavisou em 09/11, 16/11, 23/11, 01/12 e 08/12, com o CI vermelho em todas as segundas. Ninguém agiu por 37 dias, e nenhuma checagem manual foi registrada entre 22/10 e 09/12. A detecção automática funcionou de novo; a resposta humana, não. Desta vez o atraso não custou um contrato que gera os pacotes (a Plataforma não mudou), mas a NT 2025.002 andou três versões e o vínculo NF-e x split mudou de data sem registro aqui.
 
 ## Estado da rotina (auditado em 2026-10-22)
 

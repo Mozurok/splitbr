@@ -1,6 +1,6 @@
 {
   "name": "@splitbr/mock",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Mock local da Plataforma Publica do Split Payment (IBS/CBS, LC 214/2025) para desenvolvimento e testes de PSPs",
   "license": "MIT",
   "type": "module",
@@ -30,16 +30,17 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
-    "@types/node": "^26.1.1",
-    "tsdown": "^0.22.12",
+    "@types/node": "^26.6.11",
+    "tsdown": "^0.23.9",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.10"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@splitbr/client": "workspace:*",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
-    "fastify": "^5.10.0"
+    "fastify": "^5.12.8"
   },
   "bin": {
     "splitbr-mock": "./bin/splitbr-mock.mjs"

@@ -34,8 +34,9 @@ LC 214/2025) mudaram desde a última captura vendorada neste repositório.
      e ninguém viu por 28. Rode `pnpm drift-check` da sua máquina: o CI não
      alcança esse host, então só uma rede local compara esse alvo de verdade.
    - CGIBS, raiz: https://www.cgibs.gov.br/ — novas resoluções (a série já vai
-     à 17 e só a 6/2026 está vendorada), novos Atos Técnicos Conjuntos
-     (página /atos-tecnicos-conjuntos; o n. 5 aprovou o pacote de 24/09), e
+     à 24 e só a 6/2026 está vendorada), novos Atos Técnicos Conjuntos
+     (página /atos-tecnicos-conjuntos; o n. 5 aprovou o pacote de 24/09, e o
+     último conhecido é o n. 14), e
      o Plano de Implantação, único documento da família ainda não publicado.
    - Notas Técnicas do Portal NF-e:
      https://www.nfe.fazenda.gov.br/portal/listaConteudo.aspx?tipoConteudo=04BIflQt1aY=
@@ -72,6 +73,23 @@ LC 214/2025) mudaram desde a última captura vendorada neste repositório.
 
 ## Histórico de execuções manuais
 
+- **2026-12-09**: CONTRATO DA PLATAFORMA SEM MUDANÇA; CALCULADORA E NF-e
+  ANDARAM. Página do Split Payment do CGIBS em MATCH: OAS v1.1.1 e os seis
+  manuais seguem os de 24/09 (Last-Modified dos 9 zips conferido), e o
+  Plano de Implantação segue inédito. A Calculadora foi para app 1.7.3 /
+  banco V0074 (26/11) e o contrato para 50 rotas, com o piloto convergindo
+  para a produção; a issue #18 (aberta em 02/11) recebeu cinco avisos
+  semanais sem tratamento até hoje, pela terceira vez o mesmo padrão das
+  issues #6 e #13. Re-vendorados os dois contratos. Do lado da NF-e,
+  vendorados: NT 2025.002 v1.53, v1.60 e v1.61 (hoje), NT 2026.006 v1.01 e
+  v1.02 (vínculo YC/110300 adiado para 14/12/2026 pelo Ato n. 13), NT
+  2026.011 v1.00 (eventos da RTC saem da NT 2025.002), IT 2025.002 v1.71 e
+  PLs 010g, 010h e 010i. Atos Técnicos Conjuntos 9 a 14 e Resoluções 18 a
+  24 publicados; nenhum aprova documento da Plataforma, e a Resolução 23
+  altera a 6 só fora da subseção do Split Payment. Receita: código da
+  Calculadora publicado no GitHub sob licença MIT em 16/11 (Portaria Cotec
+  n. 342), o item de roadmap que a rotina esperava até dez/2026. Nenhuma
+  checagem manual registrada entre 22/10 e hoje.
 - **2026-10-22**: O PACOTE DE 24/09 PASSOU 28 DIAS SEM DETECÇÃO. O CGIBS
   publicou o **OpenAPI v1.1.1** e seis manuais (Integração v1.1.1, Operações
   e Tempos v1.0.1 finais, e Segurança v1.0.0, Redes v1.0.1 e Habilitação de

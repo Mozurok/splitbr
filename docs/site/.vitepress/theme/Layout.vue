@@ -9,7 +9,7 @@
  *   barra do topo e menu lateral ficam parados.
  */
 import { useData, useRouter } from "vitepress";
-import DefaultTheme from "vitepress/theme";
+import DefaultTheme from "vitepress/theme-without-fonts";
 import { nextTick, onMounted, provide } from "vue";
 import { movimentoReduzido } from "./movimento.js";
 

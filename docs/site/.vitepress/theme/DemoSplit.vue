@@ -144,9 +144,17 @@ function pct(n: number) { return n.toLocaleString("pt-BR", { maximumFractionDigi
             </div>
           </Transition>
           <div class="nav">
-            <button class="btn ghost" type="button" :disabled="passoIdx === 0" @click="voltar">Voltar</button>
-            <button v-if="!ultimoPasso" class="btn primario" type="button" @click="proximo">Próximo passo</button>
-            <button v-else class="btn ghost" type="button" @click="escolherCaso(casoIdx)">Rever do início</button>
+            <!-- Um botao so, que troca de rotulo, e aria-disabled no Voltar: o foco
+                 do teclado nunca cai num elemento que some ou fica desabilitado. -->
+            <button class="btn ghost" type="button" :aria-disabled="passoIdx === 0" @click="voltar">Voltar</button>
+            <button
+              class="btn"
+              :class="ultimoPasso ? 'ghost' : 'primario'"
+              type="button"
+              @click="ultimoPasso ? escolherCaso(casoIdx) : proximo()"
+            >
+              {{ ultimoPasso ? "Rever do início" : "Próximo passo" }}
+            </button>
           </div>
         </section>
 
@@ -170,7 +178,11 @@ function pct(n: number) { return n.toLocaleString("pt-BR", { maximumFractionDigi
         </section>
 
         <!-- RESULTADO (focal) -->
-        <section class="resultado" aria-live="polite">
+        <!-- Os numeros abaixo contam quadro a quadro; o leitor de tela ouve so o valor final. -->
+        <p class="visually-hidden" aria-live="polite">
+          {{ mostraResultado ? `Foi para o fisco ${formatarBRL(foiParaFisco)}. Sobrou para a empresa ${formatarBRL(sobrou)}.` : "" }}
+        </p>
+        <section class="resultado">
           <div class="manchetes">
             <div class="manchete fisco" :class="{ vivo: mostraResultado }">
               <span class="m-rotulo">Foi para o fisco</span>
@@ -221,10 +233,10 @@ function pct(n: number) { return n.toLocaleString("pt-BR", { maximumFractionDigi
 .modo-i { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 999px; background: color-mix(in srgb, var(--demo-cta-fg) 22%, transparent); font-size: 0.78rem; font-weight: 800; }
 .modos button:not(.ativo) .modo-i { background: var(--demo-border); color: var(--demo-accent-text); }
 
-.principal { display: grid; grid-template-columns: 1fr; gap: var(--demo-gap); align-items: start; }
-.coluna-demo { display: flex; flex-direction: column; gap: var(--demo-gap); }
+.principal { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--demo-gap); align-items: start; }
+.coluna-demo { display: flex; flex-direction: column; gap: var(--demo-gap); min-width: 0; }
 
-.palco { display: flex; flex-direction: column; gap: 16px; background: var(--demo-surface); border-radius: var(--demo-radius-sm); padding: 24px; }
+.palco { display: flex; flex-direction: column; gap: 16px; background: var(--demo-surface); border-radius: var(--demo-radius-sm); padding: clamp(16px, 5vw, 24px); }
 .casos-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .casos-tabs button { min-height: 40px; border: 1px solid var(--demo-border); background: var(--demo-card); color: var(--demo-text-2); border-radius: 999px; padding: 8px 12px; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: background-color var(--demo-dur) var(--demo-ease), color var(--demo-dur) var(--demo-ease), border-color var(--demo-dur) var(--demo-ease); }
 .casos-tabs button.ativo { border-color: var(--demo-cta-bg); color: var(--demo-cta-fg); background: var(--demo-cta-bg); }
@@ -243,7 +255,7 @@ function pct(n: number) { return n.toLocaleString("pt-BR", { maximumFractionDigi
 .passo-titulo { margin: 4px 0 0; font: var(--demo-font-title); border: 0; padding: 0; }
 .passo-texto { margin: 0; color: var(--demo-text-1); font-size: 1.02rem; }
 .coach { margin: 0; padding: 12px 16px; background: color-mix(in srgb, var(--demo-accent) 12%, var(--demo-card)); border: 1px solid color-mix(in srgb, var(--demo-accent) 35%, var(--demo-card)); border-radius: 4px; font-size: 0.9rem; }
-.nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 8px; }
 
 .campo { display: flex; flex-direction: column; gap: 8px; }
 .rotulo { font-size: 0.88rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
@@ -260,12 +272,12 @@ input[type="range"] { width: 100%; accent-color: var(--demo-cta-bg); }
 .btn.primario { background: var(--demo-cta-bg); color: var(--demo-cta-fg); box-shadow: var(--demo-shadow-card); }
 .btn.primario:hover { background: var(--demo-cta-hover); }
 .btn.ghost { background: transparent; color: var(--demo-accent-text); border: 1px solid var(--demo-border); }
-.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
 
 /* Resultado focal, elevado */
 .resultado { display: flex; flex-direction: column; gap: 12px; }
 .manchetes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr)); gap: 12px; }
-.manchete { border-radius: var(--demo-radius-sm); padding: 20px 24px; background: var(--demo-card); border: 1px solid var(--demo-border); box-shadow: var(--demo-shadow-card); }
+.manchete { min-width: 0; border-radius: var(--demo-radius-sm); padding: clamp(16px, 5vw, 20px) clamp(16px, 5vw, 24px); background: var(--demo-card); border: 1px solid var(--demo-border); box-shadow: var(--demo-shadow-card); }
 .m-rotulo { display: block; font-size: 0.85rem; color: var(--demo-text-2); font-weight: 700; }
 .m-num { display: block; font: var(--demo-num); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -0.02em; margin-top: 8px; transition: color var(--demo-dur) var(--demo-ease); }
 .manchete.fisco.vivo .m-num { color: var(--demo-fisco); }
@@ -295,7 +307,7 @@ input[type="range"] { width: 100%; accent-color: var(--demo-cta-bg); }
 /* Foco de teclado visivel (a11y) */
 .demo :focus-visible { outline: 3px solid var(--demo-accent); outline-offset: 2px; border-radius: 6px; }
 /* Clique: o botao afunda um pouco, rapido. */
-.btn:active:not(:disabled), .cod-copiar:active, .casos-tabs button:active, .modos button:active, .segmentos button:active { transform: scale(0.97); }
+.btn:active:not([aria-disabled="true"]), .cod-copiar:active, .casos-tabs button:active, .modos button:active, .segmentos button:active { transform: scale(0.97); }
 .cod-copiar, .casos-tabs button, .modos button, .segmentos button { white-space: nowrap; transition-property: background-color, color, border-color, transform; }
 .passo-avanca-enter-active,
 .passo-volta-enter-active { transition: opacity 220ms var(--demo-ease), transform 220ms var(--demo-ease); }

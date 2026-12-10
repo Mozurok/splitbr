@@ -5,14 +5,17 @@
  * o valor quando o trem encosta. Cada linha se enche de cor atras do trem.
  * Depois da viagem, trens pequenos circulam (SMIL), com botao para pausar e
  * pausa automatica fora da tela. "Passar outro boleto" refaz a viagem com
- * outro valor e conta quantos boletos passaram nesta visita.
+ * outro valor e conta quantos boletos passaram nesta visita. Com os trens
+ * pausados, ele mostra o boleto novo ja liquidado, sem viagem; pausar no meio
+ * de uma viagem a termina na hora.
  *
  * Sem JS ou com prefers-reduced-motion, o mapa nasce no estado final: linhas
- * cheias, valores certos e nenhum trem. Todo valor sai do calcularSplit (a
- * calcularSegregacao publicada no @splitbr/client). Geometria em mapa.ts.
+ * cheias, valores certos e nenhum trem. Os valores saem de boleto.ts (o mesmo
+ * da nota da Liquidacao). Geometria em mapa.ts.
  */
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
-import { calcularSplit, formatarBRL } from "./demo/engine.js";
+import { liquidarBoleto2026 } from "./boleto.js";
+import { formatarBRL } from "./demo/engine.js";
 import { BOLETOS_DE_EXEMPLO, COMPACTO, LARGO, VIAGEM, fracaoDaEstacao, quadroDaViagem, type Desenho, type Ramo } from "./mapa.js";
 import { movimentoReduzido, valorNaContagem } from "./movimento.js";
 
@@ -24,14 +27,7 @@ const desenhos = [
 
 const valor = ref<number>(BOLETOS_DE_EXEMPLO[0]);
 const passados = ref(1);
-const split = computed(() =>
-  calcularSplit({
-    valorNotaCentavos: valor.value,
-    valorPagoCentavos: valor.value,
-    cbsInformadoCentavos: Math.floor((valor.value * 9) / 1000),
-    ibsInformadoCentavos: Math.floor(valor.value / 1000),
-  }),
-);
+const split = computed(() => liquidarBoleto2026(valor.value));
 const alvo = computed<Record<Ramo, number>>(() => ({
   cbs: split.value.cbsCentavos,
   ibs: split.value.ibsCentavos,
@@ -82,8 +78,12 @@ function limparTrilhos() {
   raiz.value?.querySelectorAll<SVGPathElement>("[data-cheio]").forEach((p) => (p.style.strokeDashoffset = ""));
 }
 
+/** Termina a viagem em curso na hora (pausa no meio dela). */
+let terminarViagem: (() => void) | undefined;
+
 function partir() {
   cancelAnimationFrame(quadro);
+  terminarViagem = undefined;
   const svg = svgVisivel();
   if (movimentoReduzido() || !svg) {
     Object.assign(exib, alvo.value);
@@ -94,6 +94,24 @@ function partir() {
   const saida = VIAGEM.tronco + VIAGEM.pausa;
   const ultimo = saida + Math.max(...RAMOS.map((r) => VIAGEM.ramo[r])) + VIAGEM.conta;
   const alvos = { ...alvo.value };
+  const terminar = () => {
+    cancelAnimationFrame(quadro);
+    terminarViagem = undefined;
+    Object.assign(exib, alvos);
+    RAMOS.forEach((r) => (chegou[r] = true));
+    passou.value = new Set([...fracoes.map((e) => e.nome), "Liquidação"]);
+    svg.querySelectorAll<SVGGElement>("[data-trem]").forEach((t) => (t.style.opacity = "0"));
+    viajando.value = false;
+    limparTrilhos();
+    circular();
+  };
+  if (pausado.value) {
+    terminar();
+    return;
+  }
+  // Os trens pequenos somem durante a viagem: as linhas estao vazias.
+  circulando.value = false;
+  terminarViagem = terminar;
   viajando.value = true;
   passou.value = new Set();
   RAMOS.forEach((r) => ((chegou[r] = false), (exib[r] = 0)));
@@ -111,11 +129,7 @@ function partir() {
     if (q.tronco >= 1) novas.push("Liquidação");
     if (novas.length !== passou.value.size) passou.value = new Set(novas);
     if (t < ultimo) quadro = requestAnimationFrame(passo);
-    else {
-      viajando.value = false;
-      limparTrilhos();
-      circular();
-    }
+    else terminar();
   };
   quadro = requestAnimationFrame(passo);
 }
@@ -145,6 +159,7 @@ function circular() {
 }
 function alternarPausa() {
   pausado.value = !pausado.value;
+  if (pausado.value) terminarViagem?.();
   aplicarPausa();
 }
 
@@ -283,13 +298,13 @@ function etiqueta(d: Desenho, linha: string) {
     <div v-if="comScript" class="pg-mapa-controles">
       <button type="button" class="pg-botao-mapa" @click="outroBoleto">Passar outro boleto</button>
       <button
-        v-if="circulando"
+        v-if="circulando || viajando"
         type="button"
         class="pg-botao-mapa discreto"
         :aria-pressed="pausado"
         @click="alternarPausa"
       >
-        {{ pausado ? "Soltar os trens" : "Pausar os trens" }}
+        Pausar os trens
       </button>
       <span class="pg-placar" aria-live="polite">
         {{ passados }} {{ passados === 1 ? "boleto liquidado" : "boletos liquidados" }} nesta visita

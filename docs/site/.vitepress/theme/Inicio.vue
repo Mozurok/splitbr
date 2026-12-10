@@ -6,8 +6,9 @@
  * divide em tres na baldeacao Liquidacao e a linha verde, o que sobra para
  * voce, vira o eixo da pagina. Cada secao e uma estacao nesse eixo e acende
  * quando chega; um trem segue a rolagem pelo trilho. Todo numero vem de
- * painel.ts (conferido contra o estado da regulacao por painel.test.ts) ou da
- * calcularSegregacao publicada no @splitbr/client.
+ * painel.ts (conferido contra o estado da regulacao por painel.test.ts) ou de
+ * boleto.ts (aliquota de teste de 2026, segregada pela calcularSegregacao
+ * publicada no @splitbr/client).
  *
  * A pagina nasce completa no HTML: sem JS, so os botoes e o campo de valor
  * deixam de reagir. Com prefers-reduced-motion, nada se move: os valores e as
@@ -18,14 +19,14 @@ import { withBase } from "vitepress";
 import DemoSplit from "./DemoSplit.vue";
 import MapaLinha from "./MapaLinha.vue";
 import { aoEntrarNaTela, movimentoReduzido, valorNaContagem } from "./movimento.js";
-import { calcularSplit, formatarBRL } from "./demo/engine.js";
-import { ULTIMA_CHECAGEM, cotacoes, historicoContrato, historicoPacotes } from "./painel.js";
+import { formatarBRL } from "./demo/engine.js";
+import { lerValorEmCentavos, liquidarBoleto2026 } from "./boleto.js";
+import { CHECAGEM_ANTERIOR, ULTIMA_CHECAGEM, cotacoes, historicoContrato, historicoPacotes } from "./painel.js";
 
 const COMANDO = "npx @splitbr/mock";
 
 /** "dd/mm/aaaa" para um numero comparavel aaaammdd. */
 const chave = (d: string) => Number(d.split("/").reverse().join(""));
-const CHECAGEM_ANTERIOR = "22/10/2026";
 const linhas = cotacoes.map((c) => ({ ...c, nova: chave(c.data) > chave(CHECAGEM_ANTERIOR) }));
 
 // Copiar o comando do hero.
@@ -47,27 +48,14 @@ const rotuloCopia = computed(
 
 // Liquidacao: um boleto pago, com a aliquota de teste de 2026.
 const valorTexto = ref("1.000,00");
-const MAX_CENTAVOS = 100_000_000;
-const centavos = computed<number | null>(() => {
-  const limpo = valorTexto.value.trim().replace(/^R\$\s*/, "").replace(/\./g, "").replace(",", ".");
-  if (!/^\d+(\.\d{1,2})?$/.test(limpo)) return null;
-  const c = Math.round(Number(limpo) * 100);
-  return c >= 1 && c <= MAX_CENTAVOS ? c : null;
-});
+const centavos = computed(() => lerValorEmCentavos(valorTexto.value));
 // Valor invalido no meio da digitacao nao zera a nota: ela segura o ultimo valido.
 const ultimoValido = ref(100_000);
 watch(centavos, (c) => {
   if (c !== null) ultimoValido.value = c;
 });
 const base = computed(() => centavos.value ?? ultimoValido.value);
-const split = computed(() =>
-  calcularSplit({
-    valorNotaCentavos: base.value,
-    valorPagoCentavos: base.value,
-    cbsInformadoCentavos: Math.floor((base.value * 9) / 1000),
-    ibsInformadoCentavos: Math.floor(base.value / 1000),
-  }),
-);
+const split = computed(() => liquidarBoleto2026(base.value));
 const brl = (c: number) => formatarBRL(c).replace(" ", " ");
 const pct = (c: number) => `${((c / base.value) * 100).toFixed(2)}%`;
 
@@ -205,6 +193,21 @@ onBeforeUnmount(() => {
 });
 const comScript = ref(false);
 onMounted(() => (comScript.value = true));
+
+// O grafico so vira parada de Tab quando rola de lado (telas estreitas). Sem JS
+// ele fica focavel, que e o lado seguro.
+const grafRolagem = ref<HTMLElement>();
+const grafRola = ref(true);
+onMounted(() => {
+  const el = grafRolagem.value;
+  if (!el) return;
+  const medir = () => (grafRola.value = el.scrollWidth > el.clientWidth);
+  medir();
+  if (typeof ResizeObserver === "undefined") return;
+  const ro = new ResizeObserver(medir);
+  ro.observe(el);
+  desligar.push(() => ro.disconnect());
+});
 const chegou = (id: string) => !estacoesArmadas.value || chegadas.value.has(id);
 </script>
 
@@ -245,7 +248,7 @@ const chegou = (id: string) => !estacoesArmadas.value || chegadas.value.has(id);
               </h2>
               <p>
                 CBS para a União e IBS para estados e municípios saem antes de o dinheiro chegar a você. Em 2026 a
-                alíquota é de teste: 0,9% e 0,1%.
+                alíquota é de teste: 0,9% e 0,1%, e o IBS vai todo para o estado (a parte do município é 0%).
               </p>
               <label class="pg-rotulo" for="pg-valor">Valor do boleto</label>
               <div class="pg-campo" :class="{ invalido: centavos === null }">
@@ -293,8 +296,8 @@ const chegou = (id: string) => !estacoesArmadas.value || chegadas.value.has(id);
                 <span class="ibs" :class="{ apagada: !parcelaSaiu('ibs') }" :style="{ flexBasis: pct(split.ibsCentavos) }" />
               </div>
               <p class="pg-fonte">
-                Cada valor sai da <code>calcularSegregacao()</code> publicada no <code>@splitbr/client</code>, em
-                centavos inteiros.
+                CBS e IBS são 0,9% e 0,1% do valor, truncados ao centavo. A segregação sai da
+                <code>calcularSegregacao()</code> publicada no <code>@splitbr/client</code>, em centavos inteiros.
               </p>
             </div>
           </div>
@@ -405,7 +408,13 @@ const chegou = (id: string) => !estacoesArmadas.value || chegadas.value.has(id);
               O governo muda o contrato, os pacotes acompanham.
             </h2>
             <figure ref="graf" class="pg-graf" :class="grafFase">
-              <div class="pg-graf-rolagem" tabindex="0" role="group" aria-label="Gráfico do contrato e dos pacotes">
+              <div
+                ref="grafRolagem"
+                class="pg-graf-rolagem"
+                :tabindex="grafRola ? 0 : undefined"
+                role="group"
+                aria-label="Gráfico do contrato e dos pacotes"
+              >
                 <svg :viewBox="`0 0 ${W} ${H}`" role="img" aria-labelledby="pg-graf-desc">
                   <desc id="pg-graf-desc">
                     O CGIBS publicou o OpenAPI v0.0.10 em 03/06/2026, o v1.1.0 em 24/08 e o v1.1.1 em 24/09. O splitbr

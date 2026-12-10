@@ -454,6 +454,12 @@
   border-color: var(--color-rule);
   color: var(--color-ink-2);
 }
+/* Pausado: o botao fica afundado (preenchido), o rotulo nao muda. */
+.pg-botao-mapa[aria-pressed="true"] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-estacao);
+}
 .pg-placar {
   font-size: 0.88rem;
   color: var(--color-muted);

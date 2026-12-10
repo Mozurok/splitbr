@@ -25,6 +25,13 @@ export interface Cotacao {
 
 export const ULTIMA_CHECAGEM = "09/12/2026";
 
+/**
+ * Checagem registrada antes da ultima. Linhas com data posterior a ela ganham
+ * a marca de nova no painel. Ao registrar uma checagem, esta recebe o valor
+ * antigo de ULTIMA_CHECAGEM.
+ */
+export const CHECAGEM_ANTERIOR = "22/10/2026";
+
 export const cotacoes: readonly Cotacao[] = [
   {
     ativo: "OpenAPI da Plataforma",
@@ -33,7 +40,7 @@ export const cotacoes: readonly Cotacao[] = [
     anterior: "v1.1.0",
     data: "24/09/2026",
     geraOsPacotes: true,
-    conferir: "**v1.1.1**",
+    conferir: "**v1.1.1**, 35 rotas | 24/09/2026 |",
   },
   {
     ativo: "Manual de Integração",

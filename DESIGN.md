@@ -368,7 +368,7 @@ Character: graphite capsules that look like train cars, with a quick press.
 - **Shape:** pill (999px).
 - **Primary (Copy, brand, demo primary):** Payment Graphite fill, Station White text, 700. The Copy button lives inside the command pill and fills its full 52px height with 20px side padding. Demo primary is 48px tall with 12px 20px padding.
 - **Hover / Focus:** fill shifts to Graphite Ink in 120ms ease-out. Press scales to 0.97. The Copy button's focus outline sits inside it (offset -4px, Station White). Its "copied" state fills with Green Label and resets after 2.4s.
-- **Map button (secondary):** Station White fill, 2px ink border, ink text, 44px tall, 0 20px padding, 700 0.92rem. Hover fills with Shaded Paper. The quiet variant ("Pausar os trens") uses a Map Rule border and Soft Graphite text.
+- **Map button (secondary):** Station White fill, 2px ink border, ink text, 44px tall, 0 20px padding, 700 0.92rem. Hover fills with Shaded Paper. The quiet variant ("Pausar os trens") uses a Map Rule border and Soft Graphite text. It is a toggle with a fixed label: when pressed (`aria-pressed="true"`) it fills with ink and Station White text, and pausing mid-trip ends the trip at its final values.
 - **Demo ghost:** transparent, Link Blue text, 1px rule border. Disabled at 40% opacity.
 
 ### Command

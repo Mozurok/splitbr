@@ -28,3 +28,10 @@ jobs:
       # Os testes do detector de drift vivem em scripts/ e nao pertencem a
       # nenhum pacote, entao `pnpm -r test` nao os alcanca.
       - run: pnpm run test:scripts
+      # O site (docs/site) tambem nao e pacote. Sem estes passos, um tema
+      # quebrado so aparecia no deploy do Pages, depois do merge. Uma perna da
+      # matriz basta: o site.yml builda no Node 24.
+      - if: matrix.node-version == 24
+        run: pnpm test:site
+      - if: matrix.node-version == 24
+        run: pnpm site:build

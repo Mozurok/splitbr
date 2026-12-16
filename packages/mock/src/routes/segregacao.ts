@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import { carregarMatriz, type Arranjo } from "../domain/matrices.js";
 import { ErroSegregacao } from "../domain/segregacao-fsm.js";
@@ -8,8 +7,8 @@ import { acharOperacao, matrizErroParaItem, validarEntrada } from "./util.js";
 
 const ARRANJOS: Arranjo[] = ["boleto", "pix-automatico", "pix-dinamico", "pix-estatico", "ted", "tef"];
 
-function hashPayload(body: unknown): string {
-  return createHash("sha256").update(JSON.stringify(body)).digest("hex");
+function raizPsp(body: Record<string, unknown>): string {
+  return (body["infRequisicao"] as { cnpjRaizPspRecDir: string }).cnpjRaizPspRecDir;
 }
 
 function responderErroSegregacao(reply: FastifyReply, e: ErroSegregacao): FastifyReply {
@@ -21,7 +20,7 @@ function responderErroSegregacao(reply: FastifyReply, e: ErroSegregacao): Fastif
   });
 }
 
-/** Fluxo 3.5 do Manual: os 3 passos do Informe de Segregacao. */
+/** Fluxo 3.6 do Manual: os 3 passos do Informe de Segregacao. */
 export function registrarRotasSegregacao(app: FastifyInstance, ctx: ContextoRotas): void {
   app.post("/api/v1/segregacao", async (request, reply) => {
     const matriz = carregarMatriz("segregacao-remessa");
@@ -38,30 +37,19 @@ export function registrarRotasSegregacao(app: FastifyInstance, ctx: ContextoRota
     );
     if (!entrada) return;
     try {
-      const { remessa, replay } = ctx.store.segregacao.iniciarRemessa(
+      const remessa = ctx.store.segregacao.iniciarRemessa(
         {
           idRepasse: String(dados["idRepasse"] ?? ""),
           arrj: String(arrj ?? ""),
           idInfSegr: String(dados["idInfSegr"] ?? ""),
+          cnpjRaizPspRecDir: raizPsp(entrada.body),
         },
-        hashPayload(body),
       );
-      if (replay) {
-        // Spec: replay byte-identico e sucesso 200 "Recebido Anteriormente".
-        return reply.status(200).send({
-          title: "PP Recebido Anteriormente",
-          status: 200,
-          detail: "Informe de segregação recebido anteriormente",
-          resourceId: remessa.resourceIdRemessa,
-          idInfSegr: remessa.idInfSegr,
-        });
-      }
-      remessa.resourceIdRemessa = ctx.store.proximoResourceId();
       return reply.status(201).send({
         title: "PP Recebido",
         status: 201,
         detail: "Informe de segregação iniciado com sucesso",
-        resourceId: remessa.resourceIdRemessa,
+        resourceId: ctx.store.proximoResourceId(),
         idInfSegr: remessa.idInfSegr,
       });
     } catch (e) {
@@ -93,29 +81,20 @@ export function registrarRotasSegregacao(app: FastifyInstance, ctx: ContextoRota
         (entrada.body["transacoes"] as Array<Record<string, unknown>> | undefined) ?? [];
       try {
         const idLote = String(dadosLote["idLote"] ?? "");
-        const { remessa, replay } = ctx.store.segregacao.receberLote(
+        const { atualizado } = ctx.store.segregacao.receberLote(
           arranjo,
           idInfSegr,
           idLote,
           transacoes,
           entrada.errosItem.map(matrizErroParaItem),
-          hashPayload(entrada.body),
+          raizPsp(entrada.body),
         );
-        if (replay) {
-          return reply.status(200).send({
-            title: "PP Recebido Anteriormente",
-            status: 200,
-            detail: "Lote recebido anteriormente",
-            resourceId: remessa.resourceIdsLote.get(idLote),
-          });
-        }
-        const resourceId = ctx.store.proximoResourceId();
-        remessa.resourceIdsLote.set(idLote, resourceId);
-        return reply.status(201).send({
+        const status = atualizado ? 200 : 201;
+        return reply.status(status).send({
           title: "PP Recebido",
-          status: 201,
-          detail: "Lote recebido com sucesso",
-          resourceId,
+          status,
+          detail: atualizado ? "Lote atualizado com sucesso" : "Lote criado com sucesso",
+          resourceId: ctx.store.proximoResourceId(),
         });
       } catch (e) {
         if (e instanceof ErroSegregacao) return responderErroSegregacao(reply, e);
@@ -139,31 +118,20 @@ export function registrarRotasSegregacao(app: FastifyInstance, ctx: ContextoRota
     );
     if (!entrada) return;
     try {
-      const { remessa, replay } = ctx.store.segregacao.finalizar(
+      const remessa = ctx.store.segregacao.finalizar(
         {
           idInfSegr,
           totalTrans: Number(dados["totalTrans"]),
           vlTotalCbs: Number(dados["vlTotalCbs"]),
           vlTotalIbs: Number(dados["vlTotalIbs"]),
         },
-        hashPayload(body),
+        raizPsp(entrada.body),
       );
-      if (replay) {
-        return reply.status(200).send({
-          title: "PP Recebido Anteriormente",
-          status: 200,
-          detail: "Informe de segregação recebido anteriormente",
-          resourceId: remessa.resourceIdFinalizacao,
-          idInfSegr: remessa.idInfSegr,
-          totalTrans: remessa.totalTrans,
-        });
-      }
-      remessa.resourceIdFinalizacao = ctx.store.proximoResourceId();
       return reply.status(201).send({
         title: "PP Recebido",
         status: 201,
         detail: "Informe de segregação finalizado com sucesso",
-        resourceId: remessa.resourceIdFinalizacao,
+        resourceId: ctx.store.proximoResourceId(),
         idInfSegr: remessa.idInfSegr,
         totalTrans: remessa.totalTrans,
       });

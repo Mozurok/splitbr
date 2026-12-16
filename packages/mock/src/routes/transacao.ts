@@ -42,22 +42,29 @@ export function registrarRotasTransacao(app: FastifyInstance, ctx: ContextoRotas
           erros.push({ index: i, field: "chave", message: "chave natural da transacao ausente" });
           return;
         }
+        if (ctx.store.obterTransacao(arranjo, chave)) {
+          erros.push({ index: i, field: "chave", message: "transacao ja registrada" });
+          return;
+        }
         ctx.store.gravarTransacao({ arranjo, chave, status: "iniciada", dados: item });
         validos += 1;
       });
       return responderEnvelope(reply, ctx.store.proximoResourceId(), validos, erros);
     });
 
-    app.patch(base, async (request, reply) => {
-      const matriz = carregarMatriz("transacao-atualizada");
-      const entrada = validarEntrada(request, reply, acharOperacao(ctx.registro, "patch", base), matriz, arranjo);
-      if (!entrada) return;
-      return processarSobreExistentes(reply, ctx, arranjo, entrada.body, entrada.errosItem.map(matrizErroParaItem), (t, item) => {
-        t.status = "atualizada";
-        t.dados = { ...t.dados, ...item };
-        return null;
+    if (arranjo !== "pix-automatico") {
+      app.patch(base, async (request, reply) => {
+        const matriz = carregarMatriz("transacao-atualizada");
+        const entrada = validarEntrada(request, reply, acharOperacao(ctx.registro, "patch", base), matriz, arranjo);
+        if (!entrada) return;
+        return processarSobreExistentes(reply, ctx, arranjo, entrada.body, entrada.errosItem.map(matrizErroParaItem), (t, item) => {
+          if (t.status === "baixada" || t.status === "paga") return "transacao encerrada";
+          t.status = "atualizada";
+          t.dados = { ...t.dados, ...item };
+          return null;
+        });
       });
-    });
+    }
 
     app.post(`${base}/baixa-exceto-pagamento`, async (request, reply) => {
       const matriz = carregarMatriz("baixa");
@@ -71,6 +78,7 @@ export function registrarRotasTransacao(app: FastifyInstance, ctx: ContextoRotas
       if (!entrada) return;
       return processarSobreExistentes(reply, ctx, arranjo, entrada.body, entrada.errosItem.map(matrizErroParaItem), (t) => {
         if (t.status === "paga") return "transacao ja paga; baixa exceto pagamento inaplicavel";
+        if (t.status === "baixada") return "transacao ja baixada";
         t.status = "baixada";
         return null;
       });
@@ -129,7 +137,7 @@ export function processarSobreExistentes(
       status: 422,
       title: "Regra de negocio violada",
       detail: erros.find((e) => e.field === "status")?.message ?? "regra de negocio",
-      extensions: { arranjo, erros },
+      extensions: { arranjo },
     });
   }
   return responderEnvelope(reply, ctx.store.proximoResourceId(), validos, erros);

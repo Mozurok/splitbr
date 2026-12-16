@@ -13,7 +13,7 @@ function argValor(nome, padrao) {
 const port = Number(argValor("port", "8377"));
 const host = argValor("host", "127.0.0.1");
 const seed = Number(argValor("seed", "1"));
-const streamTimeoutMs = Number(argValor("stream-timeout", "25000"));
+const streamTimeoutMs = Number(argValor("stream-timeout", "6000"));
 const resourceIdConsulta = process.argv.includes("--resource-id-consulta");
 const logger = process.argv.includes("--verbose");
 

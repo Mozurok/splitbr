@@ -33,6 +33,9 @@ export function registrarRotasPreliminar(app: FastifyInstance, ctx: ContextoRota
       if (COM_FLUXO_TRANSACAO.has(arranjo)) {
         return processarSobreExistentes(reply, ctx, arranjo, entrada.body, errosPrevios, (t, item) => {
           if (t.status === "baixada") return "janela encerrada por baixa exceto pagamento";
+          if (t.status === "paga" && (arranjo !== "boleto" || t.dados["indPgtoIntegral"] === "1")) {
+            return "transacao ja paga integralmente";
+          }
           t.status = "paga";
           t.dados = { ...t.dados, ...item };
           return null;

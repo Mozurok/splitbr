@@ -1,3 +1,8 @@
+import { createSign, generateKeyPairSync, type KeyObject } from "node:crypto";
+import { assinarRequisicao } from "@splitbr/client";
+import { CNPJ_RAIZ, ID_INF_SEGR } from "./domain/ids.js";
+import { paraRotaFastify } from "./spec/routes.js";
+import { sendProblem } from "./plugins/problem.js";
 import Fastify, { type FastifyInstance } from "fastify";
 import { ChaosFlags, chaosPlugin } from "./chaos/flags.js";
 import { headersPlugin } from "./plugins/headers.js";
@@ -17,7 +22,9 @@ export interface MockServerOptions {
   logger?: boolean;
   /** Caminho alternativo do spec (testes); default: copia embarcada pinada. */
   specPath?: string;
-  /** Janela do long polling em ms; default 25000 (o manual nao fixa valor). */
+  /** Relógio do simulador em milissegundos desde a época Unix. */
+  agoraMs?: () => number;
+  /** Janela do long polling em ms. Padrão de 6 s (Integração §3.7). */
   streamTimeoutMs?: number;
   /**
    * Liga o stub da consulta por ResourceId (flag; o endpoint sera especificado
@@ -25,7 +32,7 @@ export interface MockServerOptions {
    */
   resourceIdConsulta?: boolean;
   /**
-   * Recusa requisicao sem `X-JWS-Signature` (400), como a plataforma real faz.
+   * Exige presença e forma do JWS de entrada (400) e assina respostas da API.
    * Desligado por padrao para o `npx splitbr-mock` continuar utilizavel sem par
    * de chaves; quando o header vem, a forma dele e conferida de qualquer jeito.
    */
@@ -33,12 +40,15 @@ export interface MockServerOptions {
 }
 
 export interface MockServer extends FastifyInstance {
+  /** Chave pública efêmera do modo exigirAssinatura, apenas para testes locais. */
+  chavePublicaResposta?: KeyObject;
   store: MemoryStore;
   chaos: ChaosFlags;
 }
 
 export function buildServer(options: MockServerOptions = {}): MockServer {
   const app = Fastify({
+    exposeHeadRoutes: false,
     logger: options.logger ?? false,
     ajv: {
       customOptions: {
@@ -52,7 +62,7 @@ export function buildServer(options: MockServerOptions = {}): MockServer {
 
   // A trava de hash roda no boot: spec adulterado nunca sobe (D-2, C2).
   const registro = carregarSpec(options.specPath);
-  const store = new MemoryStore(options.seed ?? 1);
+  const store = new MemoryStore(options.seed ?? 1, options.agoraMs);
   const chaos = new ChaosFlags();
   app.store = store;
   app.chaos = chaos;
@@ -63,11 +73,49 @@ export function buildServer(options: MockServerOptions = {}): MockServer {
   chaosPlugin(app, chaos);
   headersPlugin(app, { exigirAssinatura: options.exigirAssinatura ?? false });
 
+  if (options.exigirAssinatura) {
+    const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+    app.chavePublicaResposta = publicKey;
+    app.addHook("onSend", async (request, reply, payload) => {
+      if (!request.url.startsWith("/api/")) return payload;
+      const corpo = payload == null || reply.statusCode === 204 ? undefined : JSON.parse(String(payload));
+      const assinatura = await assinarRequisicao(corpo, {
+        kid: "splitbr-mock",
+        agora: () => Math.floor(store.agoraMs() / 1000),
+        assinar(bytes) {
+          const signer = createSign("RSA-SHA256");
+          signer.update(bytes);
+          return signer.sign(privateKey);
+        },
+      });
+      reply.header("X-JWS-Signature", assinatura.header);
+      return corpo === undefined ? null : assinatura.corpoCanonicoTexto;
+    });
+  }
+
+  app.addHook("preValidation", async (request, reply) => {
+    const params = request.params as { cnpjRaizPspRecDir?: string; idInfSegr?: string };
+    if ((params.cnpjRaizPspRecDir !== undefined && !CNPJ_RAIZ.test(params.cnpjRaizPspRecDir))
+      || (params.idInfSegr !== undefined && !ID_INF_SEGR.test(params.idInfSegr))) {
+      return sendProblem(reply, { status: 400, title: "Parâmetro de rota inválido" });
+    }
+  });
+
+  // Confere somente as rotas oficiais durante o registro, antes das extensões locais.
+  const faltantes = new Set(registro.operacoes.map(op => `${op.method.toUpperCase()} ${paraRotaFastify(op.path)}`));
+  let registrandoContrato = true;
+  app.addHook("onRoute", ({ method, url }) => {
+    if (registrandoContrato && !faltantes.delete(`${method} ${url}`)) {
+      throw new Error(`Operação fora do OpenAPI: ${method} ${url}`);
+    }
+  });
   registrarRotasTransacao(app, { store, registro });
   registrarRotasPreliminar(app, { store, registro });
   registrarRotasMoc(app, { store, registro });
   registrarRotasSegregacao(app, { store, registro });
-  registrarRotasStream(app, { store, registro }, { timeoutMs: options.streamTimeoutMs ?? 25_000 });
+  registrarRotasStream(app, { store, registro }, { timeoutMs: options.streamTimeoutMs ?? 6_000 });
+  registrandoContrato = false;
+  if (faltantes.size) throw new Error(`Operações ausentes: ${[...faltantes].join(", ")}`);
   registrarRotasCenario(app, store);
 
   if (options.resourceIdConsulta) {

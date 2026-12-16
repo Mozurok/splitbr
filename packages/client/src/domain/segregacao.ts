@@ -13,8 +13,8 @@ export interface SegregacaoInput {
 }
 
 function exigirCentavos(nome: string, valor: number): bigint {
-  if (!Number.isInteger(valor)) {
-    throw new RangeError(`${nome} deve ser um numero inteiro de centavos`);
+  if (!Number.isSafeInteger(valor)) {
+    throw new RangeError(`${nome} deve ser um numero inteiro seguro de centavos`);
   }
   if (valor < 0) {
     throw new RangeError(`${nome} nao pode ser negativo`);
@@ -33,8 +33,8 @@ function exigirCentavos(nome: string, valor: number): bigint {
 export function calcularSegregacao(input: SegregacaoInput): number {
   const vp = exigirCentavos("valorPagoCentavos", input.valorPagoCentavos);
   const vtNum = input.valorOriginalCentavos;
-  if (!Number.isInteger(vtNum)) {
-    throw new RangeError("valorOriginalCentavos deve ser um numero inteiro de centavos");
+  if (!Number.isSafeInteger(vtNum)) {
+    throw new RangeError("valorOriginalCentavos deve ser um numero inteiro seguro de centavos");
   }
   if (vtNum <= 0) {
     throw new RangeError("valorOriginalCentavos (valor original) deve ser positivo");

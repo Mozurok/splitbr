@@ -1,26 +1,26 @@
 {
   "informe": "transacao-atualizada",
-  "fonte": "Manual de Integracao v1.1.1, secao 3.3.1 (desde a v1.1.0 a tabela so tem Boleto e Pix Dinamico; a coluna pix-automatico ficou sem correspondente)",
-  "arranjos": ["boleto", "pix-automatico", "pix-dinamico"],
+  "fonte": "Manual de Integracao v1.1.1, secao 3.3.1",
+  "arranjos": ["boleto", "pix-dinamico"],
   "topo": {
-    "dtHrMsg": ["M", "M", "M"]
+    "dtHrMsg": ["M", "M"]
   },
   "transacoes": {
-    "index": ["M", "M", "M"],
-    "idDda": ["M", "NE", "NE"],
-    "numCtrlOrig": ["M", "NE", "NE"],
-    "numCodBarras": ["NE", "NE", "NE"],
-    "txId": ["NE", "M", "M"],
-    "vlInf": ["M", "M", "M"],
-    "vlCbsInf": ["M", "M", "M"],
-    "vlIbsInf": ["M", "M", "M"],
-    "docFiscal": ["O", "O", "O"],
-    "cnpjRaizPspRecInd": ["NE", "O", "O"],
-    "cnpjRaizPspRecDir": ["M", "M", "M"],
-    "cnpjRec": ["NE", "M", "M"],
-    "cnpjPagOrig": ["NE", "O", "O"],
-    "dtHrAtu": ["M", "M", "M"],
-    "dtVenc": ["M", "O", "O"],
-    "dtHrLimPgto": ["M", "M", "M"]
+    "index": ["M", "M"],
+    "idDda": ["M", "NE"],
+    "numCtrlOrig": ["M", "NE"],
+    "numCodBarras": ["NE", "NE"],
+    "txId": ["NE", "M"],
+    "vlInf": ["M", "M"],
+    "vlCbsInf": ["M", "M"],
+    "vlIbsInf": ["M", "M"],
+    "docFiscal": ["O", "O"],
+    "cnpjRaizPspRecInd": ["NE", "O"],
+    "cnpjRaizPspRecDir": ["M", "M"],
+    "cnpjRec": ["NE", "M"],
+    "cnpjPagOrig": ["NE", "O"],
+    "dtHrAtu": ["M", "M"],
+    "dtVenc": ["M", "O"],
+    "dtHrLimPgto": ["M", "M"]
   }
 }

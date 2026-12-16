@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 (2026-12-16)
+
+Mantém o OpenAPI v1.1.1. Há mudanças incompatíveis com a 0.3.x. Consulte o [guia de migração](https://mozurok.github.io/splitbr/migracao).
+
+- O middleware assina zero bytes em requisições sem corpo. Os tipos do client dispensam o header automático e preservam os parâmetros obrigatórios das rotas.
+- A opção `verificarResposta` permite validar o JWS de sucesso, erro e 204 antes de ler o resultado. A verificação é opcional.
+- JCS trata lacunas de arrays como `null` e rejeita Unicode inválido. O diagnóstico do JWS confere Base64URL, UTF-8 e a estrutura do cabeçalho.
+- `calcularSegregacao` rejeita inteiros inseguros em centavos.
+
 ## 0.3.1 (2026-12-09)
 
 Sem mudança de API: o client segue gerado do **OpenAPI v1.1.1**. Sai junto com o `@splitbr/mock` 0.3.1 para as versões dos dois pacotes seguirem iguais.

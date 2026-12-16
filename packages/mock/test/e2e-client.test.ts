@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { createSign, generateKeyPairSync } from "node:crypto";
+import { createSign, createVerify, generateKeyPairSync } from "node:crypto";
 import { createSplitClient, toProblem } from "@splitbr/client";
 import { buildServer, type MockServer } from "../src/server.js";
 import { gerarIdInfSegr, gerarIdLote } from "../src/domain/ids.js";
@@ -12,7 +12,7 @@ let app: MockServer;
 let baseUrl: string;
 
 beforeAll(async () => {
-  app = buildServer({ seed: 42, streamTimeoutMs: 40, resourceIdConsulta: true });
+  app = buildServer({ seed: 42, exigirAssinatura: true, streamTimeoutMs: 40, resourceIdConsulta: true });
   baseUrl = await app.listen({ port: 0, host: "127.0.0.1" });
 });
 
@@ -29,6 +29,12 @@ function client() {
   return createSplitClient({
     baseUrl,
     kid: "e2e-01",
+    verificarResposta(entrada, assinatura, protegido) {
+      if (!app.chavePublicaResposta || protegido.kid !== "splitbr-mock") return false;
+      const verifier = createVerify("RSA-SHA256");
+      verifier.update(entrada);
+      return verifier.verify(app.chavePublicaResposta, assinatura);
+    },
     assinar: (bytes) => {
       const s = createSign("RSA-SHA256");
       s.update(bytes);
@@ -38,19 +44,11 @@ function client() {
   });
 }
 
-// Os tipos gerados marcam o header param como obrigatorio mesmo com o
-// middleware o injetando (achado de DX registrado na task); um placeholder
-// satisfaz o tipo e o middleware sobrescreve em onRequest com o valor real.
-function hdr() {
-  return { "X-JWS-Signature": "placeholder-sobrescrito-pelo-middleware" };
-}
-
 describe("E2E: client dirige o mock de ponta a ponta (R2)", () => {
   it("ciclo completo: transacao -> preliminar -> segregacao 3 passos -> divergencia -> stream", async () => {
     const c = client();
 
     const iniciada = await c.POST("/api/v1/boleto", {
-      params: { header: hdr() },
       body: {
         infRequisicao: { dtHrMsg: TS },
         transacoes: [
@@ -76,7 +74,6 @@ describe("E2E: client dirige o mock de ponta a ponta (R2)", () => {
     expect(iniciada.data?.resourceId).toBeDefined();
 
     const preliminar = await c.POST("/api/v1/boleto/informe-preliminar-pagamento", {
-      params: { header: hdr() },
       body: {
         infRequisicao: { dtHrMsg: TS },
         transacoes: [
@@ -102,7 +99,6 @@ describe("E2E: client dirige o mock de ponta a ponta (R2)", () => {
 
     const idInfSegr = "SPLITBRMOCK00001BOL000000000000001";
     const remessa = await c.POST("/api/v1/segregacao", {
-      params: { header: hdr() },
       body: {
         infRequisicao: { cnpjRaizPspRecDir: "12345678", dtHrMsg: TS },
         dadosInfoSeg: {
@@ -115,7 +111,7 @@ describe("E2E: client dirige o mock de ponta a ponta (R2)", () => {
     expect(remessa.response.status).toBe(201);
 
     const lote = await c.POST("/api/v1/boleto/segregacao/{idInfSegr}/lotes", {
-      params: { path: { idInfSegr }, header: hdr() },
+      params: { path: { idInfSegr } },
       body: {
         infRequisicao: { cnpjRaizPspRecDir: "12345678", dtHrMsg: TS },
         dadosLoteSeg: { idLote: gerarIdLote(gerarIdInfSegr("boleto", 1), 1) },
@@ -142,7 +138,6 @@ describe("E2E: client dirige o mock de ponta a ponta (R2)", () => {
     expect(lote.response.status).toBe(201);
 
     const fim = await c.POST("/api/v1/segregacao/finalizacao", {
-      params: { header: hdr() },
       body: {
         infRequisicao: { cnpjRaizPspRecDir: "12345678", dtHrMsg: TS },
         dadosFinalSeg: {
@@ -168,7 +163,7 @@ describe("E2E: client dirige o mock de ponta a ponta (R2)", () => {
       }),
     });
     const stream = await c.GET("/api/v1/out/boleto/{cnpjRaizPspRecDir}/transacoes/stream/start", {
-      params: { path: { cnpjRaizPspRecDir: "PSP00042" }, header: hdr() },
+      params: { path: { cnpjRaizPspRecDir: "PSP00042" } },
     });
     expect(stream.response.status).toBe(200);
     // v1.1.0: a chave do corpo do Super Inteligente virou `transacoes`.
@@ -179,6 +174,14 @@ describe("E2E: client dirige o mock de ponta a ponta (R2)", () => {
     expect(stream.response.headers.get("proximoToken")).toMatch(/^S/);
   });
 
+  it("confere JWS mesmo em resposta 204 sem corpo", async () => {
+    const res = await client().GET("/api/v1/moc/{cnpjRaizPspRecDir}/ocorrencias", {
+      params: { path: { cnpjRaizPspRecDir: "12345678" }, query: { nsuInicial: "1" } },
+    });
+    expect(res.response.status).toBe(204);
+    expect(res.response.headers.has("X-JWS-Signature")).toBe(true);
+  });
+
   it("caminho de caos: 429 vira ProblemDetail tipado com retryAfterSeconds", async () => {
     await fetch(`${baseUrl}/_chaos`, {
       method: "POST",
@@ -187,7 +190,7 @@ describe("E2E: client dirige o mock de ponta a ponta (R2)", () => {
     });
     const c = client();
     const res = await c.GET("/api/v1/out/boleto/{cnpjRaizPspRecDir}/transacoes/stream/start", {
-      params: { path: { cnpjRaizPspRecDir: "PSP00042" }, header: hdr() },
+      params: { path: { cnpjRaizPspRecDir: "PSP00042" } },
     });
     expect(res.response.status).toBe(429);
     const problem = toProblem(res.error, res.response);

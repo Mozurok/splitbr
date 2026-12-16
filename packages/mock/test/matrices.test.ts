@@ -164,7 +164,7 @@ describe("regexes-chave do manual (C5)", () => {
 describe("integridade das matrizes transcritas", () => {
   const esperado: Array<[string, number]> = [
     ["transacao-iniciada", 3],
-    ["transacao-atualizada", 3],
+    ["transacao-atualizada", 2],
     ["baixa", 3],
     ["informe-preliminar", 6],
     ["segregacao-remessa", 6],

@@ -171,3 +171,11 @@ describe("calcularSegregacao (C6: sem contaminacao de float)", () => {
     }
   });
 });
+
+it("recusa centavos fora do domínio seguro antes de converter para BigInt", () => {
+  for (const campo of ["valorPagoCentavos", "valorOriginalCentavos", "informadoCentavos",
+    "corrigidoCentavos", "emAbertoCentavos"]) {
+    expect(() => calcularSegregacao({ valorPagoCentavos: 2, valorOriginalCentavos: 3,
+      informadoCentavos: 1, [campo]: Number.MAX_SAFE_INTEGER + 1 })).toThrow(RangeError);
+  }
+});

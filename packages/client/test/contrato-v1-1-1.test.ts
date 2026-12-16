@@ -53,7 +53,7 @@ describe("contrato v1.1.1", () => {
     expect(pix).toBe(true);
   });
 
-  it("respostas de erro trocaram errors por resourceId", () => {
+  it("erros trazem resourceId, e o 400 conserva errors", () => {
     const semErrors: [
       Tem<CorpoDoProblema<"PPResponseForbidden">, "errors">,
       Tem<CorpoDoProblema<"PPResponseError">, "errors">,
@@ -66,6 +66,8 @@ describe("contrato v1.1.1", () => {
       Tem<CorpoDoProblema<"PPResponseError">, "resourceId">,
     ] = [true, true, true];
 
+    const erros400: Tem<CorpoDoProblema<"PPResponseBadRequest">, "errors"> = true;
+    expect(erros400).toBe(true);
     expect(semErrors).toEqual([false, false, false, false]);
     expect(comResourceId).toEqual([true, true, true]);
   });

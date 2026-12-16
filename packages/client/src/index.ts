@@ -1,7 +1,8 @@
-export const VERSION = "0.3.1";
+export const VERSION = "0.4.0";
 export { calcularSegregacao } from "./domain/segregacao.js";
 export type { SegregacaoInput } from "./domain/segregacao.js";
 export type { CategoriaValor, PapelPsp, Tributo } from "./domain/types.js";
+export type { VerificadorResposta } from "./headers.js";
 export { assinaturaMiddleware, gerarTimestampSplit } from "./headers.js";
 export {
   ErroDeAssinatura,

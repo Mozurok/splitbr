@@ -8,7 +8,7 @@
 
 **Avisos:** esta biblioteca não é aconselhamento jurídico nem tributário. Não tem afiliação com RFB, CGIBS, Serpro ou Núclea. O comportamento deriva de especificações oficiais públicas (spec v1.1.1) e pode mudar; confira sempre a fonte primária.
 
-> **Migrando da 0.2.x?** Esta versão acompanha o contrato oficial **v1.1.1**, publicado em 24/09/2026, e quebra compatibilidade nos tipos: `indPgtoIntegral` saiu dos arranjos Pix, `cnpjRaizPspRecInd` saiu do Boleto, e as respostas de erro trocaram `errors` por `resourceId`. Vindo da 0.1.x, a mudança maior é a da 0.2.0 (assinatura `X-JWS-Signature` e rotas de stream renomeadas). O [guia de migração](https://mozurok.github.io/splitbr/migracao) cobre os dois saltos.
+> **Migrando da 0.2.x?** Esta versão acompanha o contrato oficial **v1.1.1**, publicado em 24/09/2026, e quebra compatibilidade nos tipos: `indPgtoIntegral` saiu dos arranjos Pix, `cnpjRaizPspRecInd` saiu do Boleto, e as respostas 403, 410, 422 e 500 passaram a usar `resourceId` sem `errors` (o 400 admite os dois). Vindo da 0.1.x, a mudança maior é a da 0.2.0 (assinatura `X-JWS-Signature` e rotas de stream renomeadas). O [guia de migração](https://mozurok.github.io/splitbr/migracao) cobre os dois saltos.
 
 ## O que vem dentro
 
@@ -22,15 +22,14 @@
 ## Uso
 
 ```ts
-import { createSplitClient, calcularSegregacao } from "@splitbr/client";
+import { createSplitClient, calcularSegregacao, type paths, type SplitClientOptions } from "@splitbr/client";
 
-const client = createSplitClient({
-  baseUrl: "https://<ambiente-do-psp>",
-  kid: "minha-chave-01",     // identificador da sua chave de assinatura
-  assinar: assinarComRS256,  // (bytes) => assinatura crua; a chave é sua
-});
+type Boleto = paths["/api/v1/boleto"]["post"]["requestBody"]["content"]["application/json"];
 
-const { data, error } = await client.POST("/api/v1/boleto", { body: /* tipado */ });
+export async function iniciarBoleto(opcoes: SplitClientOptions, body: Boleto) {
+  const client = createSplitClient(opcoes);
+  return client.POST("/api/v1/boleto", { body });
+}
 
 // Fórmula de segregação (valores em centavos inteiros, por tributo):
 const segregadoCbs = calcularSegregacao({
@@ -40,6 +39,30 @@ const segregadoCbs = calcularSegregacao({
   emAbertoCentavos: 10_000,
 }); // => 450
 ```
+
+## Mudanças na 0.4.0
+
+Passe `baseUrl`, `kid` e `assinar` nas opções. O callback `assinar` recebe os bytes prontos para RS256 e devolve a assinatura crua. O client injeta `X-JWS-Signature`, inclusive quando o tipo bruto `paths` exige o header. GET e DELETE sem corpo usam zero bytes após o ponto do JWS. Uma string JSON vazia continua contendo duas aspas.
+
+Para validar retornos, forneça também `verificarResposta`. O client confere a forma do JWS e entrega ao callback a entrada de assinatura com os bytes recebidos, a assinatura e o cabeçalho protegido. Header ausente ou inválido e retorno `false` geram `ErroDeAssinatura` antes de expor os dados, inclusive em erros HTTP e 204. Sem o callback, a resposta não é verificada.
+
+```ts
+import { createVerify, type KeyObject } from "node:crypto";
+import type { VerificadorResposta } from "@splitbr/client";
+
+export function verificador(chaveConfiavel: KeyObject, kid: string): VerificadorResposta {
+  return (entrada, assinatura, protegido) => {
+    if (protegido.kid !== kid) return false;
+    const v = createVerify("RSA-SHA256");
+    v.update(entrada);
+    return v.verify(chaveConfiavel, assinatura);
+  };
+}
+```
+
+Obtenha a chave pública por um canal de confiança. A aplicação controla rotação, validade temporal e prevenção de reuso. A convenção para mensagens vazias e o formato de `hashPayload` ainda dependem de confirmação oficial. O client segue os sete atributos do OpenAPI.
+
+Use inteiros seguros em centavos para `calcularSegregacao`. O helper rejeita entradas imprecisas. O JCS rejeita Unicode inválido e serializa lacunas em arrays como `null`.
 
 ## Requisitos
 

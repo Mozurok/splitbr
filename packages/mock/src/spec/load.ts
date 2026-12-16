@@ -1,3 +1,4 @@
+import { valorMonetarioValido } from "../domain/dinheiro.js";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Ajv2020, type ValidateFunction } from "ajv/dist/2020.js";
@@ -33,11 +34,18 @@ export function carregarSpec(specPath: string = SPEC_EMBARCADO): RegistroSpec {
   verificarSpec(bytes);
   const spec = JSON.parse(bytes.toString("utf8")) as Record<string, unknown>;
 
-  // multipleOfPrecision evita o bug classico de float com multipleOf 0.01
-  // (10.02/0.01 = 1001.9999...): sem ele ~13,6% dos centavos validos seriam 400.
-  const ajv = new Ajv2020({ strict: false, allErrors: true, multipleOfPrecision: 2 });
+  // Só a cópia compilada troca multipleOf pelo teste decimal exato.
+  const validacao = JSON.parse(bytes.toString("utf8"), (_, node) => {
+    if (node?.type === "number" && node.multipleOf === 0.01) {
+      delete node.multipleOf;
+      node.format = "reais";
+    }
+    return node;
+  });
+  const ajv = new Ajv2020({ strict: false, allErrors: true });
   addFormats(ajv);
-  ajv.addSchema(spec, "spec");
+  ajv.addFormat("reais", { type: "number", validate: valorMonetarioValido });
+  ajv.addSchema(validacao, "spec");
 
   const operacoes: OperacaoCompilada[] = listarOperacoes(spec).map((op) => {
     if (!op.temBody) return op;

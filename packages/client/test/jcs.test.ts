@@ -133,3 +133,10 @@ describe("um corpo real do contrato", () => {
     );
   });
 });
+
+it("normaliza lacunas e rejeita substitutos isolados em nomes e valores", () => {
+  expect(canonicalizarJcs([1, , 3])).toBe("[1,null,3]");
+  expect(canonicalizarJcs("💳")).toBe('"💳"');
+  expect(() => canonicalizarJcs("\ud800")).toThrow(ErroDeCanonicalizacao);
+  expect(() => canonicalizarJcs({ ["\udfff"]: 1 })).toThrow(ErroDeCanonicalizacao);
+});

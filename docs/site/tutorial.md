@@ -2,7 +2,8 @@
 title: "Rode a plataforma na sua máquina em 10 minutos"
 ---
 
-<!-- OUTPUTS re-capturados em 2026-10-22 do build local que vira a 0.3.0 (node packages/mock/bin/splitbr-mock.mjs, seed 1), executando os comandos desta pagina: passos 3-4 e 6-9 identicos byte a byte; so Date e dtHrDisp do passo 9 variam, como o texto avisa. A captura anterior (2026-07-21, 0.1.0) ficou invalida na 0.2.0 e ninguem reexecutou: o passo 7 dava 400 e o passo 9 dava 404 ate esta revisao. -->
+<!-- Passos 6 a 9 conferidos em 16/12/2026 com o CLI do pacote local 0.4.0, seed 1.
+Date, dtHrDisp e os cabeçalhos de conexão dependem da sessão. -->
 
 # Rode a plataforma na sua máquina em 10 minutos
 
@@ -138,7 +139,7 @@ Resposta esperada:
 
 **O que acabou de acontecer:** a plataforma aceitou a transação (`status: 201`, 1 item válido, 0 erros) e devolveu um protocolo, o `resourceId`.
 
-**Sobre a assinatura:** o contrato oficial v1.1.1 exige o header `X-JWS-Signature` em toda requisição, uma assinatura RS256 sobre o corpo canonicalizado. Um `curl` copiável não dá conta disso, e por isso o mock **não exige** a assinatura por padrão: assim você vê o mecanismo funcionar antes de montar chave. Quando o header vem, ele confere a forma; para o comportamento fiel ao contrato, suba o mock com `exigirAssinatura`. No código de verdade, o `@splitbr/client` monta a assinatura para você.
+**Sobre a assinatura:** o contrato oficial v1.1.1 exige o header `X-JWS-Signature` em toda requisição, uma assinatura RS256 sobre o corpo canonicalizado. Um `curl` copiável não dá conta disso, e por isso o mock **não exige** a assinatura por padrão: assim você vê o mecanismo funcionar antes de montar chave. Quando o header vem, o mock confere a forma. A opção `exigirAssinatura` exige a presença do header e assina as respostas com uma chave de teste. O mock não verifica a assinatura criptográfica do solicitante. No código de verdade, o `@splitbr/client` monta a assinatura para você.
 
 **Se deu errado:** se veio um erro `400` do tipo `Corpo em desacordo com o contrato oficial`, algum pedaço do comando se perdeu ao colar. Cole o bloco inteiro de uma vez, do `curl` até a última aspa, e tente de novo.
 
@@ -200,8 +201,10 @@ curl -X POST http://127.0.0.1:8377/_scenario/divergencia \
 Resposta esperada:
 
 ```json
-{"publicado":{"codMsg":"RSUP101","vlCbsCorr":9,"idDda":"DDA1","numCtrlOrig":"CTRL000001","vlInf":1000,"cnpjRaizPspRecDir":"12345678","nsuId":1}}
+{"publicado":{"codMsg":"RSUP101","vlCbsCorr":9,"idDda":"DDA1","numCtrlOrig":"CTRL000001","vlInf":1000,"cnpjRaizPspRecDir":"12345678","nsuId":1,"dtHrDisp":"2026-12-16T11:58:16-03:00"}}
 ```
+
+O horário `dtHrDisp` é definido ao publicar o evento e reaparece na leitura.
 
 **O que acabou de acontecer:** o mock fez o papel do fisco: recalculou a CBS do boleto `CTRL000001`, montou um evento de correção (código `RSUP101`, com o valor correto em `vlCbsCorr`) e colocou na fila de avisos do PSP (o prestador de serviços de pagamento, a instituição que processa pagamentos) cuja raiz de CNPJ é `12345678`, o mesmo que recebeu o boleto no passo 6, para ser lido no próximo passo.
 
@@ -225,18 +228,18 @@ streamid: STREAM-11
 proximotoken: S2u
 content-type: application/json; charset=utf-8
 content-length: 188
-Date: Thu, 22 Oct 2026 15:45:37 GMT
+Date: Wed, 16 Dec 2026 14:58:16 GMT
 Connection: keep-alive
 Keep-Alive: timeout=72
 
-{"transacoes":[{"codMsg":"RSUP101","vlCbsCorr":9,"idDda":"DDA1","numCtrlOrig":"CTRL000001","vlInf":1000,"cnpjRaizPspRecDir":"12345678","nsuId":"1","dtHrDisp":"2026-10-22T12:45:37-03:00"}]}
+{"transacoes":[{"codMsg":"RSUP101","vlCbsCorr":9,"idDda":"DDA1","numCtrlOrig":"CTRL000001","vlInf":1000,"cnpjRaizPspRecDir":"12345678","nsuId":"1","dtHrDisp":"2026-12-16T11:58:16-03:00"}]}
 ```
 
 **O que acabou de acontecer:** você abriu o stream do PSP e recebeu o evento `RSUP101` do passo 8, exatamente como um PSP homologado receberia da plataforma real.
 
-Dois campos merecem atenção. O `nsuId` é o número de série do evento na fila do seu PSP: começa em 1 e só cresce, então você sempre sabe a ordem e percebe se perdeu algum. O `proximotoken` é a chave para a próxima leitura: em vez de repetir o `/start`, o PSP chama `.../stream/S2u` para continuar de onde parou, e cada resposta traz um token novo para a chamada seguinte. É assim que o canal garante que nenhum aviso do fisco se perde.
+Dois campos merecem atenção. O `nsuId` é o número de série do evento na fila do seu PSP: começa em 1 e só cresce, então você sempre sabe a ordem e percebe se perdeu algum. O `proximotoken` é a chave para a próxima leitura: em vez de repetir o `/start`, o PSP chama `.../stream/S2u` para continuar de onde parou, e cada resposta traz um token novo para a chamada seguinte. Guarde o último token recebido para retomar a leitura.
 
-**Se deu errado:** se o comando ficou uns 25 segundos parado e terminou sem corpo (um `204`), a fila estava vazia: o passo 8 não rodou (ou você usou outra raiz de CNPJ no passo 8 e no endereço do passo 9). Refaça o passo 8 e chame de novo. Se veio `422` com `Token de stream desconhecido`, você tentou reaproveitar um token antigo; chame o `/start` de novo.
+**Se deu errado.** Após cerca de seis segundos com fila vazia, o mock devolve 204. Confira se o passo 8 rodou e se as raízes de CNPJ são iguais. Use `proximoToken` para continuar. Se perdeu uma resposta, repita o último token antes de avançar. Um 422 indica token desconhecido ou incompatível com a rota. Um 410 indica que o stream foi encerrado ou expirou. Nesse caso, abra outro com `/start`.
 
 ## Passo 10: Desligue tudo
 

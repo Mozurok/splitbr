@@ -33,6 +33,14 @@ export class ErroDeCanonicalizacao extends Error {
   }
 }
 
+function textoJcs(valor: string, caminho: string): string {
+  // Com /u, um par válido representa um único ponto fora da faixa D800–DFFF.
+  if (/[\uD800-\uDFFF]/u.test(valor)) {
+    throw new ErroDeCanonicalizacao("Unicode inválido", caminho);
+  }
+  return JSON.stringify(valor);
+}
+
 function serializar(valor: unknown, caminho: string): string {
   if (valor === null) return "null";
 
@@ -52,13 +60,13 @@ function serializar(valor: unknown, caminho: string): string {
     }
 
     case "string":
-      return JSON.stringify(valor);
+      return textoJcs(valor, caminho);
 
     case "object": {
       if (Array.isArray(valor)) {
         // Em array a ordem é conteúdo, não apresentação: preservada. E buraco
         // de array vira null, como manda o JSON.
-        const itens = valor.map((item, i) =>
+        const itens = Array.from(valor, (item, i) =>
           item === undefined ? "null" : serializar(item, `${caminho}[${i}]`),
         );
         return `[${itens.join(",")}]`;
@@ -71,7 +79,7 @@ function serializar(valor: unknown, caminho: string): string {
         .sort();
 
       const pares = chaves.map(
-        (k) => `${JSON.stringify(k)}:${serializar(registro[k], `${caminho}.${k}`)}`,
+        (k) => `${textoJcs(k, caminho)}:${serializar(registro[k], `${caminho}.${k}`)}`,
       );
       return `{${pares.join(",")}}`;
     }

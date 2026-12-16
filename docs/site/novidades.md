@@ -15,6 +15,12 @@ Ordem: mais recente primeiro. Semana sem mudança não gera entrada.
 
 Registro, em ordem cronológica inversa, das mudanças oficiais que afetam o Split Payment e a Reforma Tributária do Consumo: notas técnicas e informes do Portal NF-e, manuais e resoluções do Comitê Gestor do IBS (CGIBS), publicações da Receita Federal e versões da Calculadora de Tributos. Fontes oficiais verificadas toda segunda-feira às 9h (horário de Brasília); semanas sem mudança não geram entrada.
 
+## 2026-12-16: splitbr 0.4.0 corrige assinaturas, segregação e streams
+
+- O client assina GET e DELETE sem corpo com zero bytes e oferece verificação da assinatura das respostas. O mock corrige reenvios de lotes, separa os pareceres de CBS e IBS e limita a consulta retroativa às mensagens já entregues.
+- O contrato permanece na v1.1.1. Atualize os dois pacotes juntos e confira o [guia de migração](/migracao) antes de ajustar os testes.
+- Consulte os históricos do [client](https://github.com/Mozurok/splitbr/blob/v0.4.0/packages/client/CHANGELOG.md) e do [mock](https://github.com/Mozurok/splitbr/blob/v0.4.0/packages/mock/CHANGELOG.md).
+
 ## 2026-12-09: splitbr 0.3.1, dependências com correções de segurança
 
 - O que mudou: o `@splitbr/mock` passa a exigir o `fastify` 5.12.8 ou mais novo, que corrige falhas de validação de requisição e de cabeçalho, e as bibliotecas `fast-uri` e `find-my-way` sobem junto. O `@splitbr/client` sai na mesma versão, com o mesmo comportamento da 0.3.0.
@@ -53,7 +59,7 @@ Registro, em ordem cronológica inversa, das mudanças oficiais que afetam o Spl
 
 ## 2026-10-22: splitbr 0.3.0 acompanha o contrato v1.1.1
 
-- O que mudou: o `@splitbr/client` e o `@splitbr/mock` passaram a ser gerados do OpenAPI **v1.1.1**. Três remoções quebram quem usa os tipos: `indPgtoIntegral` saiu dos arranjos Pix, `cnpjRaizPspRecInd` saiu do Boleto, e as respostas de erro trocaram `errors` por `resourceId`. O mock também corrige os códigos RSUP x02 e x03, que estavam trocados desde a primeira versão, e deixa de exigir `numPgto` na Baixa de Boleto.
+- O que mudou: o `@splitbr/client` e o `@splitbr/mock` passaram a ser gerados do OpenAPI **v1.1.1**. Três remoções quebram quem usa os tipos: `indPgtoIntegral` saiu dos arranjos Pix, `cnpjRaizPspRecInd` saiu do Boleto, e as respostas 403, 410, 422 e 500 passaram a usar `resourceId` sem `errors` (o 400 admite os dois). O mock também corrige os códigos RSUP x02 e x03, que estavam trocados desde a primeira versão, e deixa de exigir `numPgto` na Baixa de Boleto.
 - Impacto: o compilador aponta cada corpo que precisa mudar. O `^0.2.0` não puxa a 0.3.0 sozinho. O passo a passo está no [guia de migração](/migracao).
 - Fonte: https://www.cgibs.gov.br/split-payment
 

@@ -2,10 +2,8 @@ import type { FastifyError, FastifyInstance, FastifyReply } from "fastify";
 import type { MemoryStore } from "../store/memory.js";
 
 /**
- * RFC 7807 application/problem+json, taxonomia do Manual de Integracao
- * (400 schema + X-Error-Type: permanent, 401 cert/token, 403 nao homologado,
- * 404, 422 negocio + X-Error-Type: business, 429 + Retry-After, 500 +
- * X-Retry-Allowed: true, 503 + X-Circuit-Breaker/X-Retry-Allowed, 504 + Retry-After).
+ * RFC 7807 application/problem+json. X-Error-Type em 400/422 e
+ * X-Retry-Allowed em 500 são convenções locais para testar clientes.
  */
 export interface ProblemInput {
   status: number;

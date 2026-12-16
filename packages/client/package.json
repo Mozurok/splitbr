@@ -1,6 +1,6 @@
 {
   "name": "@splitbr/client",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Client TypeScript tipado para a Plataforma Publica do Split Payment (IBS/CBS, LC 214/2025)",
   "license": "MIT",
   "type": "module",

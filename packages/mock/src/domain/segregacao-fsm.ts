@@ -1,8 +1,9 @@
+import { LIMITE_CENTAVOS, paraCentavos } from "./dinheiro.js";
 import type { Arranjo } from "./matrices.js";
-import { CODIGO_ARRANJO, ID_INF_SEGR, ID_REPASSE } from "./ids.js";
+import { CODIGO_ARRANJO, ID_INF_SEGR, ID_REPASSE, ID_LOTE } from "./ids.js";
 
 /**
- * Maquina de estados do Informe de Segregacao (Manual secao 3.5, 3 passos):
+ * Maquina de estados do Informe de Segregacao (Manual secao 3.6, 3 passos):
  * remessa iniciada -> lote(s) de ate 1.000 transacoes -> finalizacao com
  * cross-validacao de totalTrans/vlTotalCbs/vlTotalIbs. Lote com item
  * invalido rejeita o LOTE INTEIRO; passo fora de ordem falha sem mutar estado.
@@ -15,23 +16,11 @@ export interface Remessa {
   idRepasse: string;
   arranjo: Arranjo;
   estado: EstadoRemessa;
-  lotes: string[];
+  cnpjRaizPspRecDir: string;
+  lotes: Map<string, { quantidade: number; cbs: bigint; ibs: bigint }>;
   totalTrans: number;
   totalCbsCentavos: bigint;
   totalIbsCentavos: bigint;
-  /** Idempotencia (spec: 200 Recebido Anteriormente para replay identico). */
-  hashRemessa: string;
-  hashesLote: Map<string, string>;
-  hashFinalizacao?: string;
-  resourceIdRemessa?: string;
-  resourceIdsLote: Map<string, string>;
-  resourceIdFinalizacao?: string;
-}
-
-/** Resultado que distingue replay identico (200) de operacao nova (201). */
-export interface ResultadoSegregacao {
-  remessa: Remessa;
-  replay: boolean;
 }
 
 export class ErroSegregacao extends Error {
@@ -46,19 +35,12 @@ export class ErroSegregacao extends Error {
   }
 }
 
-export function paraCentavos(valorReais: number): bigint {
-  // Contrato usa decimais em reais (multipleOf 0.01); rounding cobre o ruido
-  // binario de ate meio centavo, nunca redefine o valor.
-  return BigInt(Math.round(valorReais * 100));
-}
-
 export class SegregacaoFsm {
   private readonly remessas = new Map<string, Remessa>();
 
   iniciarRemessa(
-    dados: { idRepasse: string; arrj: string; idInfSegr: string },
-    hashPayload: string,
-  ): ResultadoSegregacao {
+    dados: { idRepasse: string; arrj: string; idInfSegr: string; cnpjRaizPspRecDir: string },
+  ): Remessa {
     if (!ID_REPASSE.test(dados.idRepasse)) {
       throw new ErroSegregacao(422, "idRepasse invalido", `idRepasse '${dados.idRepasse}' nao atende ao formato de 30 posicoes do manual`);
     }
@@ -71,37 +53,36 @@ export class SegregacaoFsm {
     if (!arranjo) {
       throw new ErroSegregacao(422, "arrj invalido", `arrj '${dados.arrj}' fora do enum do contrato`);
     }
-    const existente = this.remessas.get(dados.idInfSegr);
-    if (existente) {
-      if (existente.hashRemessa === hashPayload) return { remessa: existente, replay: true };
-      throw new ErroSegregacao(422, "Conflito de remessa", `idInfSegr '${dados.idInfSegr}' ja iniciado com payload diferente`);
+    if (this.remessas.has(dados.idInfSegr)) {
+      throw new ErroSegregacao(422, "Conflito de remessa", "Remessa já iniciada para o idInfSegr informado");
     }
     const remessa: Remessa = {
       idInfSegr: dados.idInfSegr,
       idRepasse: dados.idRepasse,
       arranjo,
       estado: "iniciada",
-      lotes: [],
+      cnpjRaizPspRecDir: dados.cnpjRaizPspRecDir,
+      lotes: new Map(),
       totalTrans: 0,
       totalCbsCentavos: 0n,
       totalIbsCentavos: 0n,
-      hashRemessa: hashPayload,
-      hashesLote: new Map(),
-      resourceIdsLote: new Map(),
     };
     this.remessas.set(dados.idInfSegr, remessa);
-    return { remessa, replay: false };
+    return remessa;
   }
 
   obter(idInfSegr: string): Remessa | undefined {
     return this.remessas.get(idInfSegr);
   }
 
-  private exigirIniciada(idInfSegr: string, passo: string): Remessa {
+  private exigirIniciada(idInfSegr: string, passo: string, raiz: string): Remessa {
     const remessa = this.remessas.get(idInfSegr);
     if (!remessa) {
       // Taxonomia do manual: idInfSegr nao encontrado e 422 de negocio.
       throw new ErroSegregacao(422, "idInfSegr nao encontrado", `Nao ha remessa de segregacao iniciada para '${idInfSegr}' (${passo} fora de ordem)`);
+    }
+    if (remessa.cnpjRaizPspRecDir !== raiz) {
+      throw new ErroSegregacao(422, "PSP divergente", "cnpjRaizPspRecDir difere da remessa iniciada");
     }
     if (remessa.estado !== "iniciada") {
       throw new ErroSegregacao(422, "Remessa ja finalizada", `Remessa '${idInfSegr}' ja foi finalizada; ${passo} fora de ordem`);
@@ -119,17 +100,14 @@ export class SegregacaoFsm {
     idLote: string,
     transacoes: Array<Record<string, unknown>>,
     errosDosItens: Array<{ index: number; field: string; message: string }>,
-    hashPayload: string,
-  ): ResultadoSegregacao {
-    const remessaExistente = this.remessas.get(idInfSegr);
-    const hashAnterior = remessaExistente?.hashesLote.get(idLote);
-    if (remessaExistente && hashAnterior !== undefined) {
-      if (hashAnterior === hashPayload) return { remessa: remessaExistente, replay: true };
-      throw new ErroSegregacao(422, "Conflito de lote", `idLote '${idLote}' ja recebido nesta remessa com payload diferente`);
-    }
-    const remessa = this.exigirIniciada(idInfSegr, "lote");
+    raiz: string,
+  ): { atualizado: boolean } {
+    const remessa = this.exigirIniciada(idInfSegr, "lote", raiz);
     if (remessa.arranjo !== arranjo) {
       throw new ErroSegregacao(422, "Arranjo divergente", `Remessa '${idInfSegr}' foi iniciada para '${remessa.arranjo}', lote chegou em '${arranjo}'`);
+    }
+    if (!ID_LOTE.test(idLote) || !idLote.startsWith(idInfSegr)) {
+      throw new ErroSegregacao(422, "Lote divergente", "idLote deve começar pelo idInfSegr da rota");
     }
     if (transacoes.length === 0 || transacoes.length > 1000) {
       throw new ErroSegregacao(422, "Tamanho de lote invalido", `Lote deve ter entre 1 e 1000 transacoes; recebeu ${transacoes.length}`);
@@ -138,18 +116,26 @@ export class SegregacaoFsm {
       throw new ErroSegregacao(
         422,
         "Lote rejeitado integralmente",
-        `${errosDosItens.length} item(ns) invalido(s); o lote inteiro foi rejeitado (manual 3.5.2)`,
-        { erros: errosDosItens },
+        `${new Set(errosDosItens.map(e => e.index)).size} item(ns) invalido(s); o lote inteiro foi rejeitado (manual 3.6.2)`,
       );
     }
+    const anterior = remessa.lotes.get(idLote);
+    const novo = { quantidade: transacoes.length, cbs: 0n, ibs: 0n };
     for (const t of transacoes) {
-      remessa.totalCbsCentavos += paraCentavos(t["vlCbsSegr"] as number);
-      remessa.totalIbsCentavos += paraCentavos(t["vlIbsSegr"] as number);
+      novo.cbs += paraCentavos(t["vlCbsSegr"] as number);
+      novo.ibs += paraCentavos(t["vlIbsSegr"] as number);
     }
-    remessa.totalTrans += transacoes.length;
-    remessa.lotes.push(idLote);
-    remessa.hashesLote.set(idLote, hashPayload);
-    return { remessa, replay: false };
+    // Uma soma fora do domínio monetário impediria a finalização da remessa.
+    const cbs = remessa.totalCbsCentavos + novo.cbs - (anterior?.cbs ?? 0n);
+    const ibs = remessa.totalIbsCentavos + novo.ibs - (anterior?.ibs ?? 0n);
+    if (cbs >= LIMITE_CENTAVOS || ibs >= LIMITE_CENTAVOS) {
+      throw new ErroSegregacao(422, "Total fora da faixa", "Soma excede a precisão suportada pelo mock");
+    }
+    remessa.totalTrans += novo.quantidade - (anterior?.quantidade ?? 0);
+    remessa.totalCbsCentavos = cbs;
+    remessa.totalIbsCentavos = ibs;
+    remessa.lotes.set(idLote, novo);
+    return { atualizado: anterior !== undefined };
   }
 
   /** Passo 3. Totais devem bater exatamente (comparacao em centavos). */
@@ -160,14 +146,9 @@ export class SegregacaoFsm {
       vlTotalCbs: number;
       vlTotalIbs: number;
     },
-    hashPayload: string,
-  ): ResultadoSegregacao {
-    const jaFinalizada = this.remessas.get(dados.idInfSegr);
-    if (jaFinalizada?.estado === "finalizada") {
-      if (jaFinalizada.hashFinalizacao === hashPayload) return { remessa: jaFinalizada, replay: true };
-      throw new ErroSegregacao(422, "Conflito de finalizacao", `Remessa '${dados.idInfSegr}' ja finalizada com payload diferente`);
-    }
-    const remessa = this.exigirIniciada(dados.idInfSegr, "finalizacao");
+    raiz: string,
+  ): Remessa {
+    const remessa = this.exigirIniciada(dados.idInfSegr, "finalizacao", raiz);
     const cbs = paraCentavos(dados.vlTotalCbs);
     const ibs = paraCentavos(dados.vlTotalIbs);
     const divergencias: string[] = [];
@@ -184,7 +165,6 @@ export class SegregacaoFsm {
       throw new ErroSegregacao(422, "Finalizacao divergente", divergencias.join("; "), { divergencias });
     }
     remessa.estado = "finalizada";
-    remessa.hashFinalizacao = hashPayload;
-    return { remessa, replay: false };
+    return remessa;
   }
 }

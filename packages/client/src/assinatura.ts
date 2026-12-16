@@ -67,7 +67,7 @@ export function base64url(bytes: Uint8Array): string {
  * requisições derruba justamente a proteção anti-replay que ele existe para dar.
  */
 export function montarProtectedHeader(opcoes: OpcoesDeAssinatura): ProtectedHeader {
-  if (!opcoes.kid) throw new ErroDeAssinatura("kid é obrigatório no protected header");
+  if (typeof opcoes.kid !== "string" || !opcoes.kid.trim()) throw new ErroDeAssinatura("kid é obrigatório no protected header");
   const agora = opcoes.agora ?? (() => Math.floor(Date.now() / 1000));
   const gerarJti = opcoes.gerarJti ?? (() => crypto.randomUUID());
 
@@ -128,7 +128,8 @@ export async function assinarRequisicao(
   opcoes: OpcoesDeAssinatura,
 ): Promise<ResultadoDaAssinatura> {
   const protegido = montarProtectedHeader(opcoes);
-  const corpoCanonicoTexto = canonicalizarJcs(corpo);
+  // Ausência de conteúdo HTTP é diferente do valor JSON "".
+  const corpoCanonicoTexto = corpo === undefined ? "" : canonicalizarJcs(corpo);
   const corpoCanonico = new TextEncoder().encode(corpoCanonicoTexto);
 
   const protectedB64 = base64url(new TextEncoder().encode(JSON.stringify(protegido)));
@@ -148,6 +149,14 @@ export async function assinarRequisicao(
     corpoCanonicoTexto,
     protegido,
   };
+}
+
+export function decodificarBase64url(valor: string): Uint8Array {
+  if (!/^[A-Za-z0-9_-]+$/.test(valor)) throw new ErroDeAssinatura("Base64URL inválido");
+  const dados = atob(valor.replaceAll("-", "+").replaceAll("_", "/"));
+  const bytes = Uint8Array.from(dados, (c) => c.charCodeAt(0));
+  if (base64url(bytes) !== valor) throw new ErroDeAssinatura("Base64URL inválido");
+  return bytes;
 }
 
 /**
@@ -174,16 +183,28 @@ export function conferirFormaDoHeader(valor: string): {
 
   let protegido: ProtectedHeader;
   try {
-    const json = atob(cabecalhoB64.replaceAll("-", "+").replaceAll("_", "/"));
-    protegido = JSON.parse(json) as ProtectedHeader;
+    const json = new TextDecoder("utf-8", { fatal: true }).decode(decodificarBase64url(cabecalhoB64));
+    const objeto: unknown = JSON.parse(json);
+    if (!objeto || typeof objeto !== "object" || Array.isArray(objeto)) {
+      return { problemas: [...problemas, "protected header deve ser objeto JSON"] };
+    }
+    protegido = objeto as ProtectedHeader;
   } catch {
     return { problemas: [...problemas, "protected header não é Base64URL de um JSON válido"] };
   }
 
-  if (protegido.alg !== "RS256") problemas.push(`alg deve ser RS256, veio ${String(protegido.alg)}`);
-  if (protegido.typ !== "JWS") problemas.push(`typ deve ser JWS, veio ${String(protegido.typ)}`);
-  if (!protegido.kid) problemas.push("kid é obrigatório");
-  if (protegido.b64 !== false) problemas.push(`b64 deve ser false, veio ${String(protegido.b64)}`);
+  if (assinaturaB64) {
+    try {
+      decodificarBase64url(assinaturaB64);
+    } catch {
+      problemas.push("assinatura não é Base64URL válido");
+    }
+  }
+  const descrever = (valor: unknown) => typeof valor === "string" ? valor : JSON.stringify(valor);
+  if (protegido.alg !== "RS256") problemas.push(`alg deve ser RS256, veio ${descrever(protegido.alg)}`);
+  if (protegido.typ !== "JWS") problemas.push(`typ deve ser JWS, veio ${descrever(protegido.typ)}`);
+  if (typeof protegido.kid !== "string" || !protegido.kid.trim()) problemas.push("kid é obrigatório");
+  if (protegido.b64 !== false) problemas.push(`b64 deve ser false, veio ${JSON.stringify(protegido.b64)}`);
   if (!Array.isArray(protegido.crit) || protegido.crit.length !== 1 || protegido.crit[0] !== "b64") {
     problemas.push('crit deve ser ["b64"]');
   }

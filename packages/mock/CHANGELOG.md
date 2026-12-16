@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 (2026-12-16)
+
+Mantém o OpenAPI v1.1.1. Há mudanças incompatíveis com a 0.3.x. Consulte o [guia de migração](https://mozurok.github.io/splitbr/migracao).
+
+- Uma correção de lote substitui os totais anteriores com 200. A remessa confere a raiz do PSP, o prefixo do lote e o estado antes de mudar os saldos.
+- O MOC separa as decisões de CBS e IBS e limita os pareceres a solicitações. A aprovação parcial de 50% é uma convenção de teste.
+- Streams isolam PSP, arranjo e fluxo. O histórico respeita entregas anteriores e retenção de 72 h. A espera padrão passa para 6 s, com seis consultas simultâneas por PSP e expiração por inatividade em 2 min.
+- O modo `exigirAssinatura` assina respostas com uma chave efêmera de teste. A validação das requisições continua limitada à presença e à forma.
+- Os índices de erro começam em 1 e `numErros` conta itens. A inicialização confere as 43 operações contra o contrato. PATCH de Pix Automático foi removido. Transações encerradas permanecem encerradas.
+- Parâmetros, NSUs e valores monetários passam por validação mais estrita. Os totais usam centavos inteiros e a faixa suportada termina antes de 2⁴⁶ reais.
+
 ## 0.3.1 (2026-12-09)
 
 Sem mudança de comportamento nem de contrato: continua servindo o **OpenAPI v1.1.1**.

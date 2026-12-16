@@ -6,6 +6,31 @@ title: Guia de migração
 
 Registro das mudanças que quebram compatibilidade entre versões do `@splitbr/client` e do `@splitbr/mock`, com o que fazer em cada caso. Mais recente primeiro.
 
+## 0.3.x para 0.4.0
+
+Atualize os dois pacotes juntos. A versão 0.4.0 mantém o OpenAPI v1.1.1. A faixa `^0.3.1` não inclui essa atualização.
+
+### Client
+
+- Remova o `params.header` fictício das chamadas. O client injeta a assinatura. Tipos extraídos diretamente de `paths` continuam descrevendo o contrato na rede.
+- Atualize vetores de assinatura de GET e DELETE. A entrada sem corpo acaba no ponto após o cabeçalho protegido. A string JSON vazia usa dois bytes. O formato de `hashPayload` e o vetor oficial para corpo ausente ainda precisam de confirmação.
+- Para conferir o JWS de resposta, passe `verificarResposta` com uma chave de confiança. Trate `ErroDeAssinatura` também para erros HTTP e 204. No mock use `buildServer({ exigirAssinatura: true })` e a chave pública efêmera da instância. Veja o [exemplo de verificação](/referencia/client).
+- Use valores inteiros seguros em centavos no cálculo. Corrija strings com Unicode inválido antes de chamar o JCS. Lacunas de arrays viram `null`.
+
+### Mock
+
+| Fluxo | Como ajustar os testes |
+|---|---|
+| Segregação | Crie o lote com 201 e corrija o mesmo `idLote` com 200 enquanto a remessa estiver aberta. Feche pela soma das versões vigentes. Preserve a raiz e use o prefixo exato da remessa. Espere 422 ao repetir abertura ou fechamento. |
+| MOC | Leia dois pareceres por solicitação, um por tributo. Notificações não geram parecer. 01 aceita, 02 aceita parcialmente e 03 recusa. O mock simula 50% no parcial, truncando centavos. |
+| Transações | Atualize apenas Boleto e Pix Dinâmico. Um POST repetido não sobrescreve a transação. Uma baixa ou pagamento impede reabertura por PATCH. |
+| Erros | Converta `errors[].index` para posição no array subtraindo 1. `numErros` conta itens rejeitados, mesmo que vários campos falhem. O 400 de schema pode incluir `errors` e `resourceId`. |
+| Valores | Envie números de até duas casas decimais, de zero até menos de 2⁴⁶ reais, inclusive para totais. Envie NSUs como strings de 1 a 19 dígitos com valor positivo. |
+| Stream | Faça a entrega no `out` antes da consulta retroativa. Respeite PSP, arranjo e fluxo do token. O histórico congela na abertura e retém até 72 h. Use `proximoToken` também após 204. |
+| Tempos | A espera padrão passou de 25 para 6 s. Ajuste `streamTimeoutMs` ou `--stream-timeout` se necessário. A sétima consulta `out` simultânea para o mesmo PSP recebe 429. Após DELETE ou 2 min de inatividade, GET retorna 410. Token desconhecido recebe 422. |
+
+Quem acessa `store.eventos` diretamente deve migrar de `abrirStream` e `abrirRetroativo` para `abrir(escopo, inicio, fim, streamId)`. Passe `{ arranjo, cnpjRaizPspRecDir, retroativo }` também em `consumir(token, escopo, timeoutMs)` e `encerrar(token, escopo)`. Os limites de NSU usam `bigint`. A opção `agoraMs` injeta o relógio de validade e retenção.
+
 ## 0.2.x para 0.3.0: o contrato oficial foi de v1.1.0 para v1.1.1
 
 Em 24/09/2026 o CGIBS publicou o **OpenAPI v1.1.1**, junto com o Manual de Integração v1.1.1, aprovados pelo Ato Técnico Conjunto RFB/CGIBS nº 5. Os pacotes 0.3.0 são gerados desse contrato.

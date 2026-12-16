@@ -1,5 +1,8 @@
 import type { Middleware } from "openapi-fetch";
-import { assinarRequisicao, type OpcoesDeAssinatura } from "./assinatura.js";
+import {
+  assinarRequisicao, conferirFormaDoHeader, decodificarBase64url, ErroDeAssinatura,
+  montarEntradaDeAssinatura, type OpcoesDeAssinatura, type ProtectedHeader,
+} from "./assinatura.js";
 
 /**
  * Timestamp no formato que a plataforma usa: ISO 8601 em horário de Brasília
@@ -38,7 +41,7 @@ export function assinaturaMiddleware(opcoes: OpcoesDeAssinatura): Middleware {
       const temCorpo = bruto.length > 0;
 
       const { header, corpoCanonicoTexto } = await assinarRequisicao(
-        temCorpo ? (JSON.parse(bruto) as unknown) : "",
+        temCorpo ? (JSON.parse(bruto) as unknown) : undefined,
         opcoes,
       );
 
@@ -59,6 +62,29 @@ export function assinaturaMiddleware(opcoes: OpcoesDeAssinatura): Middleware {
       if (temCorpo) init.body = corpoCanonicoTexto;
 
       return new Request(request.url, init);
+    },
+  };
+}
+
+/** O consumidor escolhe a chave de confiança e aplica sua política de validação. */
+export type VerificadorResposta = (
+  entrada: Uint8Array, assinatura: Uint8Array, protegido: ProtectedHeader,
+) => boolean | Promise<boolean>;
+
+export function verificarRespostaMiddleware(verificar: VerificadorResposta): Middleware {
+  return {
+    async onResponse({ response }) {
+      const header = response.headers.get("X-JWS-Signature") ?? "";
+      const { protegido, problemas } = conferirFormaDoHeader(header);
+      if (!protegido || problemas.length) {
+        throw new ErroDeAssinatura("JWS de resposta ausente ou inválido: " + problemas.join(", "));
+      }
+      const [prefixo, , assinatura] = header.split(".");
+      const bytes = new Uint8Array(await response.clone().arrayBuffer());
+      const entrada = montarEntradaDeAssinatura(prefixo!, bytes);
+      if (!(await verificar(entrada, decodificarBase64url(assinatura!), protegido))) {
+        throw new ErroDeAssinatura("Assinatura de resposta inválida");
+      }
     },
   };
 }

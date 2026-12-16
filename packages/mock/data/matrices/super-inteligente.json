@@ -4,6 +4,7 @@
   "arranjos": ["boleto", "pix-automatico", "pix-dinamico"],
   "topo": {},
   "transacoes": {
+    "dtHrDisp": ["M", "M", "M"],
     "nsuId": ["M", "M", "M"],
     "codMsg": ["M", "M", "M"],
     "idDda": ["M", "NE", "NE"],

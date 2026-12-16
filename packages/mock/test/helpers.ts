@@ -26,10 +26,10 @@ const assinarRs256 = (bytes: Uint8Array): Uint8Array => {
  * `assinarRequisicao` usa. A versao async obrigaria `await` em 42 pontos dos
  * testes sem ganhar cobertura nenhuma, ja que o assinante aqui e sincrono.
  */
-export function headersValidos(corpo: unknown = ""): Record<string, string> {
+export function headersValidos(corpo?: unknown): Record<string, string> {
   const protegido = montarProtectedHeader({ kid: "teste-01", assinar: assinarRs256 });
   const protectedB64 = base64url(new TextEncoder().encode(JSON.stringify(protegido)));
-  const payload = new TextEncoder().encode(canonicalizarJcs(corpo));
+  const payload = new TextEncoder().encode(corpo === undefined ? "" : canonicalizarJcs(corpo));
   const assinatura = assinarRs256(montarEntradaDeAssinatura(protectedB64, payload));
   return { "X-JWS-Signature": `${protectedB64}..${base64url(assinatura)}` };
 }

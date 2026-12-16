@@ -45,6 +45,7 @@ describe("assinatura X-JWS-Signature (C1)", () => {
   // por um mock que so olha se o header esta presente, e que a plataforma real
   // rejeitaria.
   const malformados: Array<[string, string]> = [
+    ["cabeçalho JSON nulo", "bnVsbA..AQ"],
     ["nao e JWS", "qualquer-coisa"],
     ["payload anexado em vez de detached", (() => {
       const h = headersValidos()["X-JWS-Signature"] as string;

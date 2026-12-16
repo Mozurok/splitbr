@@ -27,8 +27,8 @@ export function responderEnvelope(
     status: 201,
     detail: "Solicitacao processada com sucesso",
     numValidos,
-    numErros: erros.length,
-    errors: erros,
+    numErros: new Set(erros.map(e => e.index)).size,
+    errors: erros.map(e => ({ ...e, index: e.index + 1 })),
     resourceId,
   });
 }
@@ -37,8 +37,10 @@ export function acharOperacao(
   registro: RegistroSpec,
   method: string,
   path: string,
-): OperacaoCompilada | undefined {
-  return registro.operacoes.find((o) => o.method === method && o.path === path);
+): OperacaoCompilada {
+  const op = registro.operacoes.find(o => o.method === method && o.path === path);
+  if (!op?.validarBody) throw new Error(`Sem schema de entrada: ${method} ${path}`);
+  return op;
 }
 
 /**
@@ -50,7 +52,7 @@ export function acharOperacao(
 export function validarEntrada(
   request: FastifyRequest,
   reply: FastifyReply,
-  op: OperacaoCompilada | undefined,
+  op: OperacaoCompilada,
   // Matriz e arranjo sao opcionais porque nem toda rota tem matriz M/O/N-E: as
   // do MOC (3.9) ja tem a regra por arranjo codificada no proprio spec, via
   // oneOf com discriminator, required por arranjo e additionalProperties:false.
@@ -60,13 +62,24 @@ export function validarEntrada(
 ): { body: Record<string, unknown>; errosItem: ErroMatriz[] } | null {
   const body = (request.body ?? {}) as Record<string, unknown>;
 
-  if (op?.validarBody && !op.validarBody(body)) {
+  if (op.validarBody && !op.validarBody(body)) {
     const primeiro = op.validarBody.errors?.[0];
     sendProblem(reply, {
       status: 400,
       title: "Corpo em desacordo com o contrato oficial",
       detail: `${primeiro?.instancePath ?? ""} ${primeiro?.message ?? "schema invalido"}`.trim(),
-      extensions: { erros: op.validarBody.errors ?? [] },
+      extensions: {
+        errors: (op.validarBody.errors ?? []).map(e => {
+          const item = /^\/(transacoes|ocorrencias)\/(\d+)/.exec(e.instancePath);
+          const field = e.params["missingProperty"] ?? e.params["additionalProperty"]
+            ?? e.instancePath.split("/").pop();
+          return {
+            ...(item && !op.path.includes("/segregacao") ? { index: Number(item[2]) + 1 } : {}),
+            field: field || "body",
+            message: e.message ?? "schema invalido",
+          };
+        }),
+      },
     });
     return null;
   }
@@ -91,4 +104,10 @@ export function matrizErroParaItem(e: ErroMatriz): ErroItem {
         ? "campo mandatorio ausente para o arranjo"
         : "campo nao existe para o arranjo",
   };
+}
+
+export function lerNsu(valor: unknown): bigint | undefined {
+  if (typeof valor !== "string" || !/^\d{1,19}$/.test(valor)) return undefined;
+  const nsu = BigInt(valor);
+  return nsu > 0n ? nsu : undefined;
 }

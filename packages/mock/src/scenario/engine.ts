@@ -1,3 +1,4 @@
+import { emReais, paraCentavos } from "../domain/dinheiro.js";
 import type { FastifyInstance } from "fastify";
 import {
   calcularPadraoCentavos,
@@ -23,7 +24,7 @@ export interface ComandoDivergencia {
 }
 
 function reais(centavos: number): number {
-  return centavos / 100;
+  return emReais(BigInt(centavos));
 }
 
 /**
@@ -63,9 +64,9 @@ export function dispararDivergencia(store: MemoryStore, cmd: ComandoDivergencia)
     });
   }
 
-  const segregadoCentavos = Math.round(
-    Number(d[tributo === "cbs" ? "vlCbsSegr" : "vlIbsSegr"] ?? 0) * 100,
-  );
+  const segregadoCentavos = Number(paraCentavos(Number(
+    d[tributo === "cbs" ? "vlCbsSegr" : "vlIbsSegr"] ?? 0,
+  )));
 
   const evento: Record<string, unknown> = {
     codMsg: codigoRsup(cmd.arranjo, cmd.tipo),

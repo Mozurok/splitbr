@@ -1,216 +1,202 @@
 import { EventEmitter } from "node:events";
+import { gerarTimestampSplit } from "@splitbr/client";
 import type { Arranjo } from "../domain/matrices.js";
 
-/**
- * Pull-based event streaming do Manual (secoes 3.6/3.7): eventos por
- * (arranjo, cnpjRaizPspRecDir) com NSU sequencial; leitura por cursor via token opaco com
- * CLAIM ATOMICO (reuso concorrente perde); long polling com resolucao
- * imediata. Cada stream mantem um LEDGER dos NSUs que entregou, o que da
- * semantica real aos 3 modos da consulta retroativa (o retroativo devolve
- * "mensagens ja entregues anteriormente", nunca um tail vivo).
- */
+const VALIDADE = 120_000;
+const RETENCAO = 72 * 60 * 60 * 1000;
+
 export interface EventoTributo {
   nsuId: number;
+  dtHrDisp: string;
   [campo: string]: unknown;
 }
 
-interface EstadoStream {
+export interface Escopo {
   arranjo: Arranjo;
   cnpjRaizPspRecDir: string;
-  /** Proximo NSU a ler (exclusivo do ja entregue). */
-  pos: number;
-  streamId: string;
   retroativo: boolean;
-  /** Limite superior inclusivo (nsuFinal, ledger de stream fechada ou snapshot). */
-  ateNsu?: number;
-  /** Retroativo por streamId: so NSUs que AQUELE stream entregou. */
-  somenteNsus?: Set<number>;
-  /** Marcado por DELETE; mata polls em voo e impede nova rotacao. */
-  encerrado?: boolean;
 }
 
-interface HistoricoStream {
-  arranjo: Arranjo;
-  cnpjRaizPspRecDir: string;
-  nsusEntregues: Set<number>;
+interface Pagina {
+  eventos: EventoTributo[];
+  proximoToken: string;
+  streamId: string;
 }
 
+interface Estado extends Escopo {
+  streamId: string;
+  pos: bigint;
+  teto?: bigint;
+  expira: number;
+  encerrado: boolean;
+  emVoo: boolean;
+  cancelar?: () => void;
+  anterior?: { token: string; pagina: Pagina };
+}
+
+interface Fila {
+  itens: { evento: EventoTributo; instante: number }[];
+  sequencia: number;
+  entregue: bigint;
+}
+
+function corresponde(a: Escopo, b: Escopo): boolean {
+  return a.arranjo === b.arranjo && a.cnpjRaizPspRecDir === b.cnpjRaizPspRecDir
+    && a.retroativo === b.retroativo;
+}
+
+/** Integração §§3.7–3.8. Cada stream principal lê uma sequência contínua
+ * desde o primeiro NSU disponível. O último NSU entregue delimita o histórico. */
 export class FilaEventos {
-  private readonly filas = new Map<string, EventoTributo[]>();
-  private readonly streams = new Map<string, EstadoStream>();
-  /** Tokens reivindicados por um poll em andamento (claim atomico). */
-  private readonly emVoo = new Map<string, EstadoStream>();
-  /** Ledger permanente por streamId (sobrevive ao DELETE, alimenta o retroativo). */
-  private readonly historico = new Map<string, HistoricoStream>();
+  private readonly filas = new Map<string, Fila>();
+  private readonly streams = new Map<string, Estado>();
+  private readonly historico = new Map<string, Estado>();
   private readonly sinais = new EventEmitter();
   private contadorToken: number;
   private contadorStream: number;
 
-  constructor(seed = 1) {
+  constructor(seed = 1, private readonly agora: () => number = Date.now) {
     this.contadorToken = seed * 100;
     this.contadorStream = seed * 10;
-    this.sinais.setMaxListeners(0);
   }
 
-  private chave(arranjo: Arranjo, cnpjRaizPspRecDir: string): string {
-    return `${arranjo}:${cnpjRaizPspRecDir}`;
+  private fila(arranjo: Arranjo, raiz: string): Fila {
+    const chave = arranjo + ":" + raiz;
+    let fila = this.filas.get(chave);
+    if (!fila) {
+      fila = { itens: [], sequencia: 0, entregue: 0n };
+      this.filas.set(chave, fila);
+    }
+    const corte = this.agora() - RETENCAO;
+    let vencidos = 0;
+    while (fila.itens[vencidos] && fila.itens[vencidos]!.instante <= corte) vencidos++;
+    if (vencidos) fila.itens.splice(0, vencidos);
+    return fila;
   }
 
-  publicar(arranjo: Arranjo, cnpjRaizPspRecDir: string, dados: Record<string, unknown>): EventoTributo {
-    const chave = this.chave(arranjo, cnpjRaizPspRecDir);
-    const fila = this.filas.get(chave) ?? [];
-    const evento: EventoTributo = { ...dados, nsuId: fila.length + 1 };
-    fila.push(evento);
-    this.filas.set(chave, fila);
-    this.sinais.emit(chave);
+  publicar(arranjo: Arranjo, raiz: string, dados: Record<string, unknown>): EventoTributo {
+    const fila = this.fila(arranjo, raiz);
+    const instante = this.agora();
+    const evento = {
+      ...dados, nsuId: ++fila.sequencia, dtHrDisp: gerarTimestampSplit(new Date(instante)),
+      cnpjRaizPspRecDir: raiz,
+    };
+    fila.itens.push({ evento, instante });
+    this.sinais.emit(arranjo + ":" + raiz);
     return evento;
   }
 
-  private novoToken(prefixo: "S" | "R"): string {
-    this.contadorToken += 1;
-    return `${prefixo}${this.contadorToken.toString(36)}`;
-  }
-
-  abrirStream(arranjo: Arranjo, cnpjRaizPspRecDir: string): { token: string; estado: EstadoStream } {
-    this.contadorStream += 1;
-    const streamId = `STREAM-${this.contadorStream}`;
-    const estado: EstadoStream = { arranjo, cnpjRaizPspRecDir, pos: 0, streamId, retroativo: false };
-    this.historico.set(streamId, { arranjo, cnpjRaizPspRecDir, nsusEntregues: new Set() });
-    const token = this.novoToken("S");
+  private token(estado: Estado): string {
+    const token = (estado.retroativo ? "R" : "S") + (++this.contadorToken).toString(36);
     this.streams.set(token, estado);
-    return { token, estado };
+    return token;
   }
 
-  /**
-   * Os 3 modos do manual: (1) fromNsu[+toNsu] sobre tudo ja entregue na chave;
-   * (2)/(3) com streamId: so os NSUs que aquele stream entregou. Sem toNsu o
-   * teto e um SNAPSHOT do ja entregue no momento da abertura (nunca tail vivo).
-   * streamId desconhecido retorna null (rota responde 422).
-   */
-  abrirRetroativo(
-    arranjo: Arranjo,
-    cnpjRaizPspRecDir: string,
-    fromNsu: number,
-    toNsu?: number,
-    streamId?: string,
-  ): { token: string; estado: EstadoStream } | null {
-    let somenteNsus: Set<number> | undefined;
-    if (streamId !== undefined) {
-      const hist = this.historico.get(streamId);
-      if (!hist || hist.arranjo !== arranjo || hist.cnpjRaizPspRecDir !== cnpjRaizPspRecDir) return null;
-      somenteNsus = hist.nsusEntregues;
+  abrir(escopo: Escopo, inicio = 1n, fim?: bigint, streamId?: string): string | null {
+    const agora = this.agora();
+    // Conservar a distinção entre encerrado (410) e desconhecido (422) por 72h.
+    for (const [id, estado] of this.streams) {
+      if (estado.emVoo || estado.expira > agora) continue;
+      delete estado.anterior;
+      if (estado.expira + RETENCAO <= agora) this.streams.delete(id);
     }
-    const teto =
-      toNsu ??
-      (somenteNsus && somenteNsus.size > 0
-        ? Math.max(...somenteNsus)
-        : this.maxNsuEntregue(arranjo, cnpjRaizPspRecDir));
-    this.contadorStream += 1;
-    const estado: EstadoStream = {
-      arranjo,
-      cnpjRaizPspRecDir,
-      pos: fromNsu - 1,
-      streamId: streamId ?? `STREAM-${this.contadorStream}`,
-      retroativo: true,
-      ateNsu: teto,
-      ...(somenteNsus ? { somenteNsus } : {}),
+    for (const [id, estado] of this.historico) {
+      if (estado.expira <= agora && !estado.emVoo) this.historico.delete(id);
+    }
+    const estado: Estado = {
+      ...escopo, pos: inicio - 1n, streamId: "STREAM-" + ++this.contadorStream,
+      expira: agora + VALIDADE, encerrado: false, emVoo: false,
     };
-    const token = this.novoToken("R");
-    this.streams.set(token, estado);
-    return { token, estado };
-  }
-
-  private maxNsuEntregue(arranjo: Arranjo, cnpjRaizPspRecDir: string): number {
-    let max = 0;
-    for (const h of this.historico.values()) {
-      if (h.arranjo === arranjo && h.cnpjRaizPspRecDir === cnpjRaizPspRecDir) {
-        for (const n of h.nsusEntregues) if (n > max) max = n;
+    if (escopo.retroativo) {
+      let teto = this.fila(escopo.arranjo, escopo.cnpjRaizPspRecDir).entregue;
+      if (streamId !== undefined) {
+        const origem = this.historico.get(streamId);
+        if (!origem || !corresponde(origem, { ...escopo, retroativo: false })) return null;
+        teto = origem.pos;
       }
+      estado.teto = fim !== undefined && fim < teto ? fim : teto;
+    } else {
+      this.historico.set(estado.streamId, estado);
     }
-    return max;
+    return this.token(estado);
   }
 
-  obterEstado(token: string): EstadoStream | undefined {
-    return this.streams.get(token);
-  }
-
-  /** DELETE do manual: mata o stream, inclusive um poll em voo. O ledger fica. */
-  encerrar(token: string): boolean {
-    const estado = this.streams.get(token) ?? this.emVoo.get(token);
-    if (!estado) return false;
+  encerrar(token: string, escopo: Escopo): boolean {
+    const estado = this.streams.get(token);
+    if (!estado || !corresponde(estado, escopo) || estado.encerrado || estado.expira <= this.agora()) {
+      return false;
+    }
     estado.encerrado = true;
-    this.streams.delete(token);
+    estado.cancelar?.();
+    delete estado.anterior;
     return true;
   }
 
-  private disponiveis(estado: EstadoStream, max = 1000): EventoTributo[] {
-    const fila = this.filas.get(this.chave(estado.arranjo, estado.cnpjRaizPspRecDir)) ?? [];
-    const limite = estado.ateNsu ?? Number.MAX_SAFE_INTEGER;
-    return fila
-      .filter(
-        (e) =>
-          e.nsuId > estado.pos &&
-          e.nsuId <= limite &&
-          (!estado.somenteNsus || estado.somenteNsus.has(e.nsuId)),
-      )
-      .slice(0, max);
+  private disponiveis(estado: Estado): EventoTributo[] {
+    const fila = this.fila(estado.arranjo, estado.cnpjRaizPspRecDir);
+    const pagina: EventoTributo[] = [];
+    for (const { evento } of fila.itens) {
+      if (evento.nsuId <= estado.pos) continue;
+      if (estado.teto !== undefined && evento.nsuId > estado.teto) break;
+      pagina.push(evento);
+      if (pagina.length === 1000) break;
+    }
+    return pagina;
   }
 
-  /**
-   * Long polling com claim atomico: o token sai do mapa ANTES de qualquer
-   * await, entao reuso concorrente ve "desconhecido" (422) e exatamente um
-   * poll vence. DELETE durante o voo marca encerrado e o poll morre sem
-   * rotacionar. Streams out registram os NSUs entregues no ledger.
-   */
-  async consumir(
-    token: string,
-    timeoutMs: number,
-  ): Promise<
-    | { resultado: "eventos"; eventos: EventoTributo[]; proximoToken: string; streamId: string }
-    | { resultado: "vazio"; proximoToken: string; streamId: string }
-    | { resultado: "desconhecido" }
-  > {
-    const estado = this.streams.get(token);
-    if (!estado || estado.encerrado) return { resultado: "desconhecido" };
-    this.streams.delete(token);
-    this.emVoo.set(token, estado);
+  private esperar(estado: Estado, timeoutMs: number): Promise<void> {
+    const chave = estado.arranjo + ":" + estado.cnpjRaizPspRecDir;
+    return new Promise(resolve => {
+      const fim = () => {
+        clearTimeout(timer);
+        this.sinais.off(chave, fim);
+        delete estado.cancelar;
+        resolve();
+      };
+      const timer = setTimeout(fim, timeoutMs);
+      estado.cancelar = fim;
+      this.sinais.once(chave, fim);
+    });
+  }
 
+  async consumir(token: string, escopo: Escopo, timeoutMs: number): Promise<Pagina | 410 | 422> {
+    const estado = this.streams.get(token);
+    if (!estado || !corresponde(estado, escopo)) return 422;
+    if (estado.encerrado || estado.expira <= this.agora()) return 410;
+    if (estado.emVoo) return 422;
+    // Se a resposta se perdeu, o último token conhecido recupera a mesma
+    // página até que a próxima requisição confirme o avanço do cursor.
+    if (estado.anterior?.token === token) {
+      const pagina = estado.anterior.pagina;
+      const primeiro = this.fila(estado.arranjo, estado.cnpjRaizPspRecDir).itens[0];
+      return pagina.eventos.length && (!primeiro || pagina.eventos[0]!.nsuId < primeiro.evento.nsuId)
+        ? 410 : pagina;
+    }
+    estado.emVoo = true;
     try {
+      // Mantenha o cursor reservado durante o lote de requisições já em espera,
+      // mesmo quando a fila tem dados para entrega imediata.
+      await new Promise<void>(resolve => setImmediate(resolve));
+      if (estado.encerrado) return 410;
       let eventos = this.disponiveis(estado);
-      if (eventos.length === 0 && !estado.retroativo && timeoutMs > 0) {
-        const chave = this.chave(estado.arranjo, estado.cnpjRaizPspRecDir);
-        const sinais = this.sinais;
-        await new Promise<void>((resolve) => {
-          const aoPublicar = () => fim();
-          const timer = setTimeout(fim, timeoutMs);
-          function fim() {
-            clearTimeout(timer);
-            sinais.off(chave, aoPublicar);
-            resolve();
-          }
-          sinais.once(chave, aoPublicar);
-        });
+      if (!eventos.length && !estado.retroativo && timeoutMs > 0) {
+        await this.esperar(estado, timeoutMs);
+        if (estado.encerrado) return 410;
         eventos = this.disponiveis(estado);
       }
-
-      if (estado.encerrado) return { resultado: "desconhecido" };
-
-      const prefixo = estado.retroativo ? "R" : "S";
-      const proximoToken = this.novoToken(prefixo);
-      if (eventos.length > 0) {
-        const ultimo = eventos[eventos.length - 1]!;
-        if (!estado.retroativo) {
-          const hist = this.historico.get(estado.streamId);
-          for (const e of eventos) hist?.nsusEntregues.add(e.nsuId);
-        }
-        estado.pos = ultimo.nsuId;
-        this.streams.set(proximoToken, estado);
-        return { resultado: "eventos", eventos, proximoToken, streamId: estado.streamId };
+      const ultimo = eventos.at(-1);
+      if (ultimo) {
+        estado.pos = BigInt(ultimo.nsuId);
+        const fila = this.fila(estado.arranjo, estado.cnpjRaizPspRecDir);
+        if (!estado.retroativo && estado.pos > fila.entregue) fila.entregue = estado.pos;
       }
-      this.streams.set(proximoToken, estado);
-      return { resultado: "vazio", proximoToken, streamId: estado.streamId };
+      estado.expira = this.agora() + VALIDADE;
+      if (estado.anterior) this.streams.delete(estado.anterior.token);
+      const pagina = { eventos, proximoToken: this.token(estado), streamId: estado.streamId };
+      estado.anterior = { token, pagina };
+      return pagina;
     } finally {
-      this.emVoo.delete(token);
+      estado.emVoo = false;
     }
   }
 }

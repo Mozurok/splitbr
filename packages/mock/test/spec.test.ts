@@ -1,4 +1,7 @@
-import { createHash } from "node:crypto";
+import { buildServer } from "../src/server.js";
+import { headersValidos, itemBoletoIniciada } from "./helpers.js";
+import { calcularPadraoCentavos } from "../src/domain/calculo.js";
+import { createHash, verify } from "node:crypto";
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -53,6 +56,32 @@ describe("trava de hash do spec (C2)", () => {
 
 describe("carregamento e compilacao (C3)", () => {
   const registro = carregarSpec();
+
+  it("assina os bytes retornados nas 43 operações, inclusive em erros e 204", async () => {
+    const app = buildServer({ exigirAssinatura: true, streamTimeoutMs: 0 });
+    try {
+      expect(registro.operacoes).toHaveLength(43);
+      for (const { method, path, temBody } of registro.operacoes) {
+        const url = path.replace("{cnpjRaizPspRecDir}", "12345678")
+          .replace("{token}", "desconhecido")
+          .replace("{idInfSegr}", "1234567887654321BOL202612161930001");
+        const res = await app.inject({
+          method, url, headers: headersValidos(temBody ? {} : undefined),
+          ...(temBody ? { payload: {} } : {}),
+        });
+        const rota = method + " " + url;
+        expect([204, 400, 422], rota).toContain(res.statusCode);
+        const jws = String(res.headers["x-jws-signature"]);
+        const [prefixo, corpo, assinatura] = jws.split(".");
+        expect(corpo, rota).toBe("");
+        const entrada = Buffer.concat([Buffer.from(prefixo + "."), res.rawPayload]);
+        expect(verify("RSA-SHA256", entrada, app.chavePublicaResposta!,
+          Buffer.from(assinatura!, "base64url")), rota).toBe(true);
+      }
+    } finally {
+      await app.close();
+    }
+  });
 
   it("registra 35/35 paths do contrato", () => {
     expect(registro.totalPaths).toBe(35);
@@ -111,4 +140,16 @@ describe("mapeamento de rota", () => {
       "/api/v1/:arranjo/segregacao/:idInfSegr/lotes",
     );
   });
+});
+
+it("aplica a escala monetária exata, inclusive perto do limite seguro", () => {
+  const op = carregarSpec().operacoes.find(o => o.path === "/api/v1/boleto" && o.method === "post")!;
+  for (const [valor, esperado] of [[10.02, true], [35184372088832.02, true],
+    [10.00001, false], [2 ** 46, false], [1e-7, false]] as const) {
+    const body = { infRequisicao: { dtHrMsg: "2026-12-16T10:00:00-03:00" },
+      transacoes: [{ ...itemBoletoIniciada(1), vlInf: valor }] };
+    expect(op.validarBody!(body)).toBe(esperado);
+  }
+  expect(calcularPadraoCentavos({ vlPago: 35184372088832.02, tributoInformado: 35184372088832.02 }))
+    .toBe(3518437208883202);
 });

@@ -135,6 +135,12 @@ export function errosParaProblem(
     detail:
       `Campo '${primeiro.campo}'${onde} ${primeiro.motivo === "mandatorio-ausente" ? "e mandatorio" : "nao existe"} ` +
       `para o arranjo '${arranjo}' no informe '${matriz.informe}' (${matriz.fonte})`,
-    extensions: { arranjo, informe: matriz.informe, erros },
+    extensions: {
+      arranjo, informe: matriz.informe,
+      errors: erros.map(e => ({
+        ...(e.indice === undefined ? {} : { index: e.indice + 1 }),
+        field: e.campo, message: e.motivo,
+      })),
+    },
   };
 }

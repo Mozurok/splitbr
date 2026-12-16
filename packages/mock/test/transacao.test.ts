@@ -98,11 +98,13 @@ describe("transacao iniciada (C6)", () => {
     });
     expect(res.statusCode).toBe(400);
     expect(res.headers["content-type"]).toContain("application/problem+json");
+    expect(res.json().errors[0]).toMatchObject({ field: "idDda", index: 2 });
+    expect(res.json().erros).toBeUndefined();
   });
 
   it("violacao de matriz que passa no schema vira errors[] com index (txId N/E no boleto)", async () => {
     const app = buildServer();
-    const intruso = { ...itemBoletoIniciada(2), txId: "nao-devia-existir" };
+    const intruso = { ...itemBoletoIniciada(2), txId: "nao-devia-existir", cnpjRaizPspRecInd: "12345678" };
     const res = await app.inject({
       method: "POST",
       url: "/api/v1/boleto",
@@ -113,7 +115,8 @@ describe("transacao iniciada (C6)", () => {
     const body = res.json();
     expect(body.numValidos).toBe(1);
     expect(body.numErros).toBe(1);
-    expect(body.errors[0]).toMatchObject({ index: 1, field: "txId" });
+    expect(body.errors).toHaveLength(2);
+    expect(body.errors[0]).toMatchObject({ index: 2, field: "txId" });
     expect(app.store.obterTransacao("boleto", "CTRL000002")).toBeUndefined();
   });
 
@@ -127,6 +130,18 @@ describe("transacao iniciada (C6)", () => {
 });
 
 describe("transacao atualizada + baixa (C6)", () => {
+  it("não reabre uma transação após baixa nem aceita PATCH de Pix Automático", async () => {
+    const app = buildServer();
+    await iniciar(app);
+    const enviar = (method: "PATCH" | "POST", url: string, item: Record<string, unknown>) =>
+      app.inject({ method, url, payload: corpo([item]) });
+    await enviar("POST", "/api/v1/boleto/baixa-exceto-pagamento", itemBaixaBoleto(1));
+    expect((await enviar("PATCH", "/api/v1/boleto", itemAtualizadaBoleto(1))).statusCode).toBe(422);
+    expect((await iniciar(app)).json().numValidos).toBe(0);
+    expect(app.store.obterTransacao("boleto", "CTRL000001")?.status).toBe("baixada");
+    expect((await enviar("PATCH", "/api/v1/pix-automatico", itemAtualizadaBoleto(1))).statusCode).toBe(404);
+  });
+
   it("PATCH atualiza transacao conhecida", async () => {
     const app = buildServer();
     await iniciar(app);

@@ -107,17 +107,48 @@ describe("rejeicao integral do lote (C7)", () => {
     expect((await finalizar(app, id, 2, 18.0, 2.0)).statusCode).toBe(201);
   });
 
-  it("mesmo idLote com payload DIFERENTE e conflito 422", async () => {
+  it("substitui só o lote corrigido e mantém a versão aceita se a correção falhar", async () => {
     const app = buildServer();
     const id = gerarIdInfSegr("boleto", 3);
     await iniciarRemessa(app, id);
-    await enviarLote(app, id, 1, [itemLoteBoleto(1)]);
-    const conflito = await enviarLote(app, id, 1, [itemLoteBoleto(2)]);
-    expect(conflito.statusCode).toBe(422);
-    expect(conflito.json().title).toContain("Conflito");
+    await enviarLote(app, id, 1, [itemLoteBoleto(1), itemLoteBoleto(2)]);
+    await enviarLote(app, id, 2, [itemLoteBoleto(3)]);
+    const corrigido = await enviarLote(app, id, 1, [itemLoteBoleto(1, 8, 0.5)]);
+    expect(corrigido.statusCode).toBe(200);
+    expect(corrigido.json().detail).toContain("atualizado");
+    const invalido = await enviarLote(app, id, 1, [{ ...itemLoteBoleto(1), txId: "x" }]);
+    expect(invalido.statusCode).toBe(422);
+    expect((await finalizar(app, id, 3, 27, 3)).statusCode).toBe(422);
+    expect((await finalizar(app, id, 2, 17, 1.5)).statusCode).toBe(201);
+    expect((await enviarLote(app, id, 1, [itemLoteBoleto(1, 8, 0.5)])).statusCode).toBe(422);
   });
 
-  it("replay byte-identico do lote e 200 Recebido Anteriormente com o MESMO resourceId", async () => {
+  it("recusa PSP ou prefixo divergente sem alterar remessa", async () => {
+    const app = buildServer();
+    const id = gerarIdInfSegr("boleto", 12);
+    await iniciarRemessa(app, id);
+    const outro = { ...inf, cnpjRaizPspRecDir: "99999999" };
+    for (const [raiz, prefixo] of [[outro, id], [inf, gerarIdInfSegr("boleto", 13)]] as const) {
+      const res = await app.inject({
+        method: "POST", url: `/api/v1/boleto/segregacao/${id}/lotes`,
+        payload: { infRequisicao: raiz, dadosLoteSeg: { idLote: gerarIdLote(prefixo, 1) },
+          transacoes: [itemLoteBoleto(1)] },
+      });
+      expect(res.statusCode).toBe(422);
+      expect(app.store.segregacao.obter(id)?.totalTrans).toBe(0);
+    }
+    await enviarLote(app, id, 1, [itemLoteBoleto(1)]);
+    const res = await app.inject({
+      method: "POST", url: "/api/v1/segregacao/finalizacao",
+      payload: { infRequisicao: outro, dadosFinalSeg: {
+        idInfSegr: id, totalTrans: 1, vlTotalCbs: 9, vlTotalIbs: 1,
+      } },
+    });
+    expect(res.statusCode).toBe(422);
+    expect((await finalizar(app, id, 1, 9, 1)).statusCode).toBe(201);
+  });
+
+  it("reenvio idêntico de lote atualiza uma vez e gera novo resourceId", async () => {
     const app = buildServer();
     const id = gerarIdInfSegr("boleto", 30);
     await iniciarRemessa(app, id);
@@ -125,8 +156,8 @@ describe("rejeicao integral do lote (C7)", () => {
     expect(r1.statusCode).toBe(201);
     const r2 = await enviarLote(app, id, 1, [itemLoteBoleto(1)]);
     expect(r2.statusCode).toBe(200);
-    expect(r2.json().title).toContain("Recebido Anteriormente");
-    expect(r2.json().resourceId).toBe(r1.json().resourceId);
+    expect(r2.json().detail).toContain("atualizado");
+    expect(r2.json().resourceId).not.toBe(r1.json().resourceId);
     // replay nao re-acumula
     expect(app.store.segregacao.obter(id)?.totalTrans).toBe(1);
   });
@@ -154,6 +185,17 @@ describe("cross-validacao da finalizacao (C8)", () => {
     expect(res.statusCode).toBe(422);
   });
 
+  it("recusa um total fora da faixa sem perder o lote já aceito", async () => {
+    const app = buildServer();
+    const id = gerarIdInfSegr("boleto", 7);
+    await iniciarRemessa(app, id);
+    const valor = 35184372088832.02;
+    expect((await enviarLote(app, id, 1, [itemLoteBoleto(1, valor)])).statusCode).toBe(201);
+    expect((await enviarLote(app, id, 2, [itemLoteBoleto(2, valor)])).statusCode).toBe(422);
+    expect(app.store.segregacao.obter(id)?.totalCbsCentavos).toBe(3518437208883202n);
+    expect((await finalizar(app, id, 1, valor, 1)).statusCode).toBe(201);
+  });
+
   it("soma em centavos nao sofre contaminacao de float (0.1+0.2)", async () => {
     const app = buildServer();
     const id = gerarIdInfSegr("boleto", 6);
@@ -172,7 +214,7 @@ describe("passos fora de ordem (C9)", () => {
     expect(res.json().title).toContain("nao encontrado");
   });
 
-  it("finalizacao replay identico: 200 Recebido Anteriormente sem mutar estado", async () => {
+  it("finalizacao replay identico: 422 sem mutar estado", async () => {
     const app = buildServer();
     const id = gerarIdInfSegr("boleto", 8);
     await iniciarRemessa(app, id);
@@ -180,9 +222,8 @@ describe("passos fora de ordem (C9)", () => {
     const r1 = await finalizar(app, id, 1, 9.0, 1.0);
     expect(r1.statusCode).toBe(201);
     const replay = await finalizar(app, id, 1, 9.0, 1.0);
-    expect(replay.statusCode).toBe(200);
-    expect(replay.json().title).toContain("Recebido Anteriormente");
-    expect(replay.json().resourceId).toBe(r1.json().resourceId);
+    expect(replay.statusCode).toBe(422);
+    expect(replay.json().resourceId).not.toBe(r1.json().resourceId);
     expect(app.store.segregacao.obter(id)?.estado).toBe("finalizada");
   });
 
@@ -194,7 +235,7 @@ describe("passos fora de ordem (C9)", () => {
     await finalizar(app, id, 1, 9.0, 1.0);
     const conflito = await finalizar(app, id, 1, 9.99, 1.0);
     expect(conflito.statusCode).toBe(422);
-    expect(conflito.json().title).toContain("Conflito");
+    expect(conflito.json().title).toContain("finalizada");
   });
 
   it("lote apos finalizacao: 422 e totais intactos", async () => {
@@ -208,15 +249,14 @@ describe("passos fora de ordem (C9)", () => {
     expect(app.store.segregacao.obter(id)?.totalTrans).toBe(1);
   });
 
-  it("remessa replay identico: 200 Recebido Anteriormente; conflito: 422", async () => {
+  it("remessa replay identico: 422; conflito: 422", async () => {
     const app = buildServer();
     const id = gerarIdInfSegr("boleto", 10);
     const r1 = await iniciarRemessa(app, id);
     expect(r1.statusCode).toBe(201);
     const replay = await iniciarRemessa(app, id);
-    expect(replay.statusCode).toBe(200);
-    expect(replay.json().title).toContain("Recebido Anteriormente");
-    expect(replay.json().resourceId).toBe(r1.json().resourceId);
+    expect(replay.statusCode).toBe(422);
+    expect(replay.json().resourceId).not.toBe(r1.json().resourceId);
     const conflito = await app.inject({
       method: "POST",
       url: "/api/v1/segregacao",

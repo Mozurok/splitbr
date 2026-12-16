@@ -49,10 +49,10 @@ export class MemoryStore {
   readonly segregacao = new SegregacaoFsm();
   readonly eventos: FilaEventos;
 
-  constructor(seed = 1) {
+  constructor(seed = 1, readonly agoraMs: () => number = Date.now) {
     this.seed = seed;
     this.contadorResource = seed * 1000;
-    this.eventos = new FilaEventos(seed);
+    this.eventos = new FilaEventos(seed, agoraMs);
   }
 
   proximoResourceId(): string {

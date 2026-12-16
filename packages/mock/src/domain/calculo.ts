@@ -1,5 +1,5 @@
 import { calcularSegregacao } from "@splitbr/client";
-import { paraCentavos } from "./segregacao-fsm.js";
+import { paraCentavos } from "./dinheiro.js";
 
 /**
  * Os DOIS procedimentos de calculo do Decreto (art. 28), modelados desde o
@@ -36,10 +36,12 @@ export function calcularPadraoCentavos(entrada: EntradaPadrao): number {
  * 10000 (aliquota-teste 2026: CBS 90 = 0,9%; IBS 10 = 0,1%).
  */
 export function calcularSimplificadoCentavos(vlPago: number, percentualBps: number): number {
-  if (!Number.isInteger(percentualBps) || percentualBps < 0) {
+  if (!Number.isSafeInteger(percentualBps) || percentualBps < 0) {
     throw new Error(`percentualBps deve ser inteiro >= 0; recebeu ${percentualBps}`);
   }
-  return Number((paraCentavos(vlPago) * BigInt(percentualBps)) / 10_000n);
+  const resultado = (paraCentavos(vlPago) * BigInt(percentualBps)) / 10_000n;
+  if (resultado > BigInt(Number.MAX_SAFE_INTEGER)) throw new RangeError("Resultado fora da faixa segura");
+  return Number(resultado);
 }
 
 /**

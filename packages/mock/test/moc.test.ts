@@ -1,3 +1,6 @@
+import { Ajv2020 } from "ajv/dist/2020.js";
+import addFormats from "ajv-formats";
+import { carregarSpec } from "../src/spec/load.js";
 // Mecanismo de Ocorrências (3.9), fluxo novo no contrato v1.1.0.
 //
 // O que estes testes protegem, além do caminho feliz: a discriminação entre
@@ -185,7 +188,7 @@ describe("MOC: consulta de ocorrências (3.9.4)", () => {
       url: `/api/v1/moc/${PSP}/ocorrencias?nsuInicial=3`,
       headers: headersValidos(),
     });
-    expect(pagina2.json().ocorrencias.map((o: { nsuId: string }) => o.nsuId)).toEqual(["3"]);
+    expect(pagina2.json().ocorrencias.map((o: { nsuId: string }) => o.nsuId)).toEqual(["3", "4", "5", "6"]);
   });
 
   it("a resposta é determinística: mesma entrada, mesmo parecer", async () => {
@@ -201,15 +204,51 @@ describe("MOC: consulta de ocorrências (3.9.4)", () => {
     expect(await parecer()).toBe(await parecer());
   });
 
-  it("idAprovEst só aparece quando o estorno não foi indeferido", async () => {
-    const app = await comUmaSolicitacao();
-    const res = await app.inject({
-      method: "GET",
-      url: `/api/v1/moc/${PSP}/ocorrencias?nsuInicial=1`,
-      headers: headersValidos(),
+  it("não inclui notificação na consulta de estornos", async () => {
+    const app = buildServer();
+    const aviso = notificacao();
+    const r = await app.inject({ method: "POST", url: "/api/v1/moc/notificacao", payload: aviso });
+    expect(r.statusCode).toBe(201);
+    expect((await app.inject("/api/v1/moc/12345678/ocorrencias?nsuInicial=1")).statusCode).toBe(204);
+  });
+
+  it("valida decisões de CBS e IBS contra o OAS nos seis arranjos", async () => {
+    const app = buildServer({ agoraMs: () => Date.parse("2026-07-22T11:00:00-03:00") });
+    const ajv = new Ajv2020({ strict: false, multipleOfPrecision: 8 });
+    addFormats(ajv);
+    ajv.addSchema(carregarSpec().spec, "spec");
+    const validar = ajv.getSchema("spec#/components/schemas/MocOcorrenciasConsultaResponse")!;
+    const ids = { BOL: "idDda", PXA: "txId", PXD: "txId", PXE: "e2eId", TED: "numCtrlTED", TEF: "numCtrlTEF" };
+    const ocorrencias = Object.entries(ids).map(([arrj, campo], i) => {
+      const item = ocorrenciaBase(i + 1);
+      delete item.idDda;
+      if (arrj === "TED") delete item.dtHrPgto;
+      if (arrj === "TEF") delete item.cnpjRaizPspPag;
+      return { ...item, arrj, [campo]: "T" + i, idOcor: "SOL12345678" + arrj + "202607210000001",
+        cnpjCpfPagEfet: "12345678901", codMotOcor: "02", vlCbsEst: 4, vlIbsEst: 1 };
     });
-    const [o] = res.json().ocorrencias;
-    if (o.codParecer === "02") expect(o.idAprovEst).toBeUndefined();
-    else expect(o.idAprovEst).toMatch(/^APROV\d{10}$/);
+    const enviado = "2026-07-21T10:00:00-03:00";
+    const r = await app.inject({ method: "POST", url: "/api/v1/moc/solicitacao",
+      payload: { infRequisicao: { dtHrMsg: enviado }, ocorrencias } });
+    expect(r.statusCode, r.body).toBe(201);
+    const pagina = (await app.inject("/api/v1/moc/12345678/ocorrencias?nsuInicial=1")).json();
+    expect(validar(pagina), JSON.stringify(validar.errors)).toBe(true);
+    expect(pagina.ocorrencias).toHaveLength(12);
+    const vistos = new Set();
+    for (const [i, item] of pagina.ocorrencias.entries()) {
+      const cbs = i % 2 === 0;
+      const valor = cbs ? 4 : 1;
+      const codigo = item.codParecer;
+      vistos.add(codigo);
+      expect(item).toMatchObject({
+        idOcor: ocorrencias[Math.floor(i / 2)]!.idOcor,
+        tpTrib: cbs ? "CBS" : "IBS", orgRespRes: cbs ? "RFB" : "CGIBS",
+        dtHrEnvOcor: enviado, dtHrRespOcor: "2026-07-22T11:00:00-03:00",
+        vlTribEst: codigo === "01" ? valor : codigo === "02" ? valor / 2 : 0,
+      });
+      if (codigo === "03") expect(item.idAprovEst).toBeUndefined();
+      else expect(item.idAprovEst).toHaveLength(20);
+    }
+    expect(vistos.size).toBe(3);
   });
 });
